@@ -36,6 +36,7 @@ class DixonColes:
     xi: float = 0.003           # time decay per day
     ridge: float = 0.05         # L2 shrinkage toward an average team
     max_goals: int = 10
+    fit_rho: bool = True        # False when fitting on non-integer xG
     teams: list[str] = field(default_factory=list)
     attack: dict = field(default_factory=dict)
     defence: dict = field(default_factory=dict)
@@ -71,7 +72,10 @@ class DixonColes:
             return -(w * ll).sum() + self.ridge * (np.sum(att ** 2) + np.sum(dfn ** 2))
 
         p0 = np.concatenate([np.zeros(n), np.zeros(n), [0.25, -0.05]])
-        bounds = [(None, None)] * (2 * n) + [(-1, 1), (-0.3, 0.3)]
+        rho_bounds = (-0.3, 0.3) if self.fit_rho else (0.0, 0.0)
+        if not self.fit_rho:
+            p0[-1] = 0.0
+        bounds = [(None, None)] * (2 * n) + [(-1, 1), rho_bounds]
         opt = minimize(nll, p0, method="L-BFGS-B", bounds=bounds)
         att, dfn, home, rho = unpack(opt.x)
         self.teams = teams
