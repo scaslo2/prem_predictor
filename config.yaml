@@ -1,0 +1,33 @@
+# Central knobs for the model. Change these, rerun, and compare in the logs.
+
+data:
+  # Seasons of history to train on (football-data.co.uk season codes, e.g. 2324 = 2023/24).
+  # The current season is added automatically.
+  history_seasons: 3
+  # Where results come from: football-data (primary) falls back to openfootball.
+  sources: [football-data, openfootball]
+
+model:
+  # Time-decay per day. Higher = recent games matter more.
+  # 0.003/day = ~8 month half-life. Picked by backtesting 2024/25 and 2025/26
+  # (python -m epl backtest --season 2025 --tune).
+  xi: 0.003
+  # Shrinks team ratings toward average; helps promoted teams with little data.
+  ridge: 0.05
+  max_goals: 10
+
+simulation:
+  n_sims: 10000
+  seed: 42
+
+sentiment:
+  # The sentiment layer always runs as a SEPARATE variant next to the base model,
+  # so both get logged and scored against actual results.
+  enabled: true
+  # How strongly one standard deviation of news sentiment shifts expected goals.
+  # 0.05 = about a 5% swing. Kept small on purpose until the logs prove it helps.
+  weight: 0.05
+  # Only fixtures in the next N days get a sentiment nudge (news goes stale).
+  horizon_days: 10
+  lookback_days: 7
+  max_articles_per_team: 30
