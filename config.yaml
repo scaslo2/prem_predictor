@@ -51,3 +51,20 @@ availability:
   media_weight: 0.2
   # Manager changes spotted in headlines are logged. Set e.g. 0.03 to test a "new manager bounce".
   manager_change_effect: 0.0
+
+styles:
+  # Playing-style tags, usual formation and style/shape matchup effects (epl/styles.py).
+  # Like sentiment, it always runs as a SEPARATE "styles" variant next to the base model.
+  enabled: true
+  # Games used for a team's style tag and most-used shape (19 = half a season).
+  window: 19
+  # Shrinkage: a matchup cell needs about this many expected goals of evidence
+  # before its effect moves far from "no effect".
+  k: 40
+  # How much of the estimated matchup effect to apply (0 = off, 1 = full).
+  # 0.5 had the best walk-forward log loss on 2024/25 - 2026/27 (gain was tiny).
+  weight: 0.5
+  # Re-estimate the matchup effects (a few minutes) when they are older than this.
+  rebuild_days: 28
+  # Only show matchup cells with at least this many team-games on the dashboard.
+  min_games: 30

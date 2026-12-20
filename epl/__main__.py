@@ -4,6 +4,7 @@
     python -m epl run --no-sentiment  # skip the news layer
     python -m epl evaluate            # score past logged predictions vs actual results
     python -m epl backtest --season 2025 [--tune]
+    python -m epl styles              # re-estimate style/shape matchup effects now
     python -m epl backfill            # replay this season weekly to seed the log, then a live run
 """
 from __future__ import annotations
@@ -138,6 +139,16 @@ def cmd_run(args, cfg):
         except Exception as exc:
             log.warning("availability variant skipped: %s", exc)
 
+    # --- Playing styles and formations (style / shape matchups)
+    st_cfg = cfg.get("styles", {})
+    if st_cfg.get("enabled") and not backfill and not getattr(args, "no_styles", False):
+        try:
+            style_info = run_styles(cfg, st_cfg, today, table, model, upcoming, remaining, matches, tables)
+            frames["style_profiles"] = style_info["profiles"]
+            extras["_styles"] = style_info
+        except Exception as exc:
+            log.warning("styles layer skipped: %s", exc)
+
     meta = {"run_id": run_id, "run_at": run_at, "as_of": str(today), "backfill": backfill, "config": cfg,
             "n_results": len(results), "home_adv": model.home_adv, "rho": model.rho,
             "variants": list(matches)}
@@ -161,6 +172,31 @@ def cmd_run(args, cfg):
     print(tables["base"][["pred_pos", "team", "current_pts", "exp_pts", "p_title", "p_top4", "p_releg"]].to_string(index=False))
 
 
+def run_styles(cfg, st_cfg, today, table, model, upcoming, remaining, matches, tables):
+    """Style tags + usual shape for every team, and the separate "styles" variant."""
+    from . import styles
+    long = data.load_results(cfg["data"]["history_seasons"] + 4, today, cfg["data"]["sources"])
+    long = long[long["date"] < pd.Timestamp(today)]
+    espn = styles.load_matches(long[long["season"] >= styles.FIRST_SEASON])
+    eff = styles.load_effects()
+    stale = eff is None or (pd.Timestamp(today) - pd.Timestamp(eff["built"])).days >= st_cfg["rebuild_days"]
+    if stale:
+        log.info("styles: re-estimating matchup effects (takes a few minutes)")
+        styles.rebuild(long, espn, cfg, pd.Timestamp(today))
+        eff = styles.load_effects()
+    profiles = styles.team_profiles(espn, pd.Timestamp(today), list(table["team"]),
+                                    st_cfg["window"], eff["norms_df"])
+    adj = styles.StyleAdjustment(eff["effects"], profiles, st_cfg["weight"])
+    matches["styles"] = model.predict(upcoming, adjust=adj)
+    sim = cfg["simulation"]
+    tables["styles"] = simulate.simulate_season(model, table, remaining, sim["n_sims"], sim["seed"], adjust=adj)
+    if len(matches["styles"]):
+        matches["styles"]["edge_home"] = [round(adj._mult(h, a) / adj._mult(a, h), 4)
+                                          for h, a in zip(upcoming["home"], upcoming["away"])]
+    log.info("styles: %d team profiles, effects built %s", len(profiles), eff["built"])
+    return {"profiles": profiles, "effects": eff}
+
+
 def export_dashboard(meta, matches, tables, table, model, extras, scorecard, graded):
     DOCS_DATA.mkdir(parents=True, exist_ok=True)
     latest = {
@@ -169,14 +205,36 @@ def export_dashboard(meta, matches, tables, table, model, extras, scorecard, gra
         "tables": {k: _records(v.drop(columns=[c for c in v.columns if c.startswith("pos_")])) for k, v in tables.items()},
         "current_table": _records(table),
         "ratings": _records(model.ratings()),
-        **{k: _records(v) for k, v in extras.items()},
+        **{k: _records(v) for k, v in extras.items() if not k.startswith("_")},
         "scorecard": _records(scorecard),
+        "styles": _styles_export(extras.get("_styles")),
         "recent_graded": _records(graded.sort_values("played_on", ascending=False).head(60)) if len(graded) else [],
     }
     (DOCS_DATA / "latest.json").write_text(json.dumps(latest))
     tl = logbook.read_table_log()
     hist = _records(tl[["run_id", "run_at", "variant", "team", "pred_pos", "exp_pts", "p_title", "p_top4", "p_releg"]]) if len(tl) else []
     (DOCS_DATA / "history.json").write_text(json.dumps(hist))
+
+
+def _styles_export(info):
+    if not info:
+        return None
+    e = info["effects"]
+    cols = ["team", "style", "style_strength", "shape", "shape_share", "shape_family", "shapes", "games",
+            "possession", "pass_acc", "long_share", "ppda", "crosses", "shots"]
+    return {"profiles": _records(info["profiles"][cols]), "built": e["built"], "n_games": e["n_games"],
+            "weight": e["weight"], "validation": e["validation"],
+            "style_matchups": e["style_matchups"], "shape_matchups": e["shape_matchups"]}
+
+
+def cmd_styles(args, cfg):
+    """Refresh the ESPN cache and re-estimate the style/shape matchup effects now."""
+    from . import styles
+    today = date.today()
+    long = data.load_results(cfg["data"]["history_seasons"] + 4, today, cfg["data"]["sources"])
+    espn = styles.load_matches(long[long["season"] >= styles.FIRST_SEASON])
+    s = styles.rebuild(long, espn, cfg, pd.Timestamp(today))
+    print(json.dumps(s["validation"], indent=2))
 
 
 def cmd_backfill(args, cfg):
@@ -187,10 +245,10 @@ def cmd_backfill(args, cfg):
     d = start
     while d < date.today():
         log.info("backfill run as of %s", d)
-        cmd_run(argparse.Namespace(today=str(d), days=args.every, no_sentiment=True), cfg)
+        cmd_run(argparse.Namespace(today=str(d), days=args.every, no_sentiment=True, no_styles=True), cfg)
         d += pd.Timedelta(days=args.every).to_pytimedelta()
     # Finish with a real run so the dashboard shows today.
-    cmd_run(argparse.Namespace(today=None, days=14, no_sentiment=args.no_sentiment), cfg)
+    cmd_run(argparse.Namespace(today=None, days=14, no_sentiment=args.no_sentiment, no_styles=False), cfg)
 
 
 def cmd_evaluate(args, cfg):
@@ -228,6 +286,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--no-sentiment", action="store_true")
+    r.add_argument("--no-styles", action="store_true")
     r.add_argument("--days", type=int, default=14, help="how far ahead to list upcoming games")
     r.add_argument("--today", help="backfill: replay a run as if it were YYYY-MM-DD (base model only)")
     e = sub.add_parser("evaluate")
@@ -240,9 +299,10 @@ def main(argv=None):
     bf.add_argument("--every", type=int, default=7)
     bf.add_argument("--start", help="first replay date YYYY-MM-DD (default: 2 weeks into the season)")
     bf.add_argument("--no-sentiment", action="store_true")
+    sub.add_parser("styles", help="re-estimate style/shape matchup effects now")
     args = p.parse_args(argv)
     cfg = load_config()
-    {"run": cmd_run, "evaluate": cmd_evaluate, "backtest": cmd_backtest, "backfill": cmd_backfill}[args.cmd](args, cfg)
+    {"run": cmd_run, "evaluate": cmd_evaluate, "backtest": cmd_backtest, "backfill": cmd_backfill, "styles": cmd_styles}[args.cmd](args, cfg)
 
 
 if __name__ == "__main__":

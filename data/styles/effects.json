@@ -1,0 +1,898 @@
+{
+ "built": "2026-12-20",
+ "n_games": 1218,
+ "k": 40,
+ "weight": 0.5,
+ "validation": {
+  "seasons": [
+   2024,
+   2025,
+   2026
+  ],
+  "base": {
+   "n": 870,
+   "accuracy": 0.5011494252873563,
+   "log_loss": 1.0017528504938167,
+   "brier": 0.5999426451187975,
+   "rps": 0.2037034541524584
+  },
+  "styles": {
+   "n": 870,
+   "accuracy": 0.4954022988505747,
+   "log_loss": 1.0010474311909827,
+   "brier": 0.5995637606358444,
+   "rps": 0.20352736444577946
+  }
+ },
+ "style_matchups": [
+  {
+   "for": "Counter",
+   "against": "Pressing",
+   "games": 54,
+   "goals": 78,
+   "xg_base": 70.847,
+   "pts": 1.5741,
+   "exp_pts": 1.1985,
+   "goal_ratio": 1.101,
+   "pts_edge": 0.3756,
+   "noise": 0.1769
+  },
+  {
+   "for": "Direct",
+   "against": "Balanced",
+   "games": 43,
+   "goals": 59,
+   "xg_base": 48.413,
+   "pts": 1.2093,
+   "exp_pts": 0.9817,
+   "goal_ratio": 1.2187,
+   "pts_edge": 0.2276,
+   "noise": 0.1982
+  },
+  {
+   "for": "Possession",
+   "against": "Direct",
+   "games": 51,
+   "goals": 106,
+   "xg_base": 104.656,
+   "pts": 2.1569,
+   "exp_pts": 1.9792,
+   "goal_ratio": 1.0128,
+   "pts_edge": 0.1777,
+   "noise": 0.182
+  },
+  {
+   "for": "Low-block",
+   "against": "Balanced",
+   "games": 39,
+   "goals": 46,
+   "xg_base": 44.7,
+   "pts": 1.1538,
+   "exp_pts": 0.995,
+   "goal_ratio": 1.0291,
+   "pts_edge": 0.1589,
+   "noise": 0.2082
+  },
+  {
+   "for": "Low-block",
+   "against": "Wide",
+   "games": 38,
+   "goals": 44,
+   "xg_base": 42.672,
+   "pts": 1.2368,
+   "exp_pts": 1.102,
+   "goal_ratio": 1.0311,
+   "pts_edge": 0.1348,
+   "noise": 0.2109
+  },
+  {
+   "for": "Pressing",
+   "against": "Possession",
+   "games": 102,
+   "goals": 147,
+   "xg_base": 128.535,
+   "pts": 1.1667,
+   "exp_pts": 1.0375,
+   "goal_ratio": 1.1437,
+   "pts_edge": 0.1292,
+   "noise": 0.1287
+  },
+  {
+   "for": "Possession",
+   "against": "Low-block",
+   "games": 46,
+   "goals": 94,
+   "xg_base": 93.386,
+   "pts": 2.1957,
+   "exp_pts": 2.0671,
+   "goal_ratio": 1.0066,
+   "pts_edge": 0.1285,
+   "noise": 0.1917
+  },
+  {
+   "for": "Balanced",
+   "against": "Pressing",
+   "games": 74,
+   "goals": 107,
+   "xg_base": 109.744,
+   "pts": 1.4189,
+   "exp_pts": 1.3159,
+   "goal_ratio": 0.975,
+   "pts_edge": 0.103,
+   "noise": 0.1511
+  },
+  {
+   "for": "Balanced",
+   "against": "Balanced",
+   "games": 36,
+   "goals": 51,
+   "xg_base": 56.924,
+   "pts": 1.4444,
+   "exp_pts": 1.389,
+   "goal_ratio": 0.8959,
+   "pts_edge": 0.0555,
+   "noise": 0.2167
+  },
+  {
+   "for": "Pressing",
+   "against": "Direct",
+   "games": 127,
+   "goals": 250,
+   "xg_base": 227.894,
+   "pts": 1.8346,
+   "exp_pts": 1.7959,
+   "goal_ratio": 1.097,
+   "pts_edge": 0.0388,
+   "noise": 0.1154
+  },
+  {
+   "for": "Balanced",
+   "against": "Possession",
+   "games": 41,
+   "goals": 42,
+   "xg_base": 51.038,
+   "pts": 1.0732,
+   "exp_pts": 1.0406,
+   "goal_ratio": 0.8229,
+   "pts_edge": 0.0326,
+   "noise": 0.203
+  },
+  {
+   "for": "Possession",
+   "against": "Counter",
+   "games": 30,
+   "goals": 58,
+   "xg_base": 58.824,
+   "pts": 1.9333,
+   "exp_pts": 1.9009,
+   "goal_ratio": 0.986,
+   "pts_edge": 0.0325,
+   "noise": 0.2373
+  },
+  {
+   "for": "Wide",
+   "against": "Pressing",
+   "games": 50,
+   "goals": 74,
+   "xg_base": 75.949,
+   "pts": 1.38,
+   "exp_pts": 1.368,
+   "goal_ratio": 0.9743,
+   "pts_edge": 0.012,
+   "noise": 0.1838
+  },
+  {
+   "for": "Pressing",
+   "against": "Low-block",
+   "games": 106,
+   "goals": 185,
+   "xg_base": 195.006,
+   "pts": 1.8302,
+   "exp_pts": 1.8191,
+   "goal_ratio": 0.9487,
+   "pts_edge": 0.0111,
+   "noise": 0.1263
+  },
+  {
+   "for": "Pressing",
+   "against": "Pressing",
+   "games": 228,
+   "goals": 377,
+   "xg_base": 334.554,
+   "pts": 1.3904,
+   "exp_pts": 1.3875,
+   "goal_ratio": 1.1269,
+   "pts_edge": 0.0029,
+   "noise": 0.0861
+  },
+  {
+   "for": "Low-block",
+   "against": "Low-block",
+   "games": 82,
+   "goals": 113,
+   "xg_base": 104.184,
+   "pts": 1.3537,
+   "exp_pts": 1.3625,
+   "goal_ratio": 1.0846,
+   "pts_edge": -0.0089,
+   "noise": 0.1436
+  },
+  {
+   "for": "Pressing",
+   "against": "Wide",
+   "games": 50,
+   "goals": 67,
+   "xg_base": 77.099,
+   "pts": 1.38,
+   "exp_pts": 1.3928,
+   "goal_ratio": 0.869,
+   "pts_edge": -0.0128,
+   "noise": 0.1838
+  },
+  {
+   "for": "Direct",
+   "against": "Pressing",
+   "games": 127,
+   "goals": 159,
+   "xg_base": 140.192,
+   "pts": 0.9606,
+   "exp_pts": 0.9799,
+   "goal_ratio": 1.1342,
+   "pts_edge": -0.0193,
+   "noise": 0.1154
+  },
+  {
+   "for": "Low-block",
+   "against": "Pressing",
+   "games": 106,
+   "goals": 111,
+   "xg_base": 117.449,
+   "pts": 0.9245,
+   "exp_pts": 0.9499,
+   "goal_ratio": 0.9451,
+   "pts_edge": -0.0254,
+   "noise": 0.1263
+  },
+  {
+   "for": "Direct",
+   "against": "Direct",
+   "games": 74,
+   "goals": 107,
+   "xg_base": 102.513,
+   "pts": 1.3514,
+   "exp_pts": 1.382,
+   "goal_ratio": 1.0438,
+   "pts_edge": -0.0306,
+   "noise": 0.1511
+  },
+  {
+   "for": "Pressing",
+   "against": "Balanced",
+   "games": 74,
+   "goals": 112,
+   "xg_base": 117.804,
+   "pts": 1.4189,
+   "exp_pts": 1.4558,
+   "goal_ratio": 0.9507,
+   "pts_edge": -0.0368,
+   "noise": 0.1511
+  },
+  {
+   "for": "Counter",
+   "against": "Possession",
+   "games": 30,
+   "goals": 33,
+   "xg_base": 33.051,
+   "pts": 0.8333,
+   "exp_pts": 0.8799,
+   "goal_ratio": 0.9985,
+   "pts_edge": -0.0465,
+   "noise": 0.2373
+  },
+  {
+   "for": "Possession",
+   "against": "Possession",
+   "games": 56,
+   "goals": 75,
+   "xg_base": 85.873,
+   "pts": 1.3214,
+   "exp_pts": 1.3842,
+   "goal_ratio": 0.8734,
+   "pts_edge": -0.0627,
+   "noise": 0.1737
+  },
+  {
+   "for": "Wide",
+   "against": "Low-block",
+   "games": 38,
+   "goals": 60,
+   "xg_base": 59.008,
+   "pts": 1.5526,
+   "exp_pts": 1.6387,
+   "goal_ratio": 1.0168,
+   "pts_edge": -0.0861,
+   "noise": 0.2109
+  },
+  {
+   "for": "Possession",
+   "against": "Pressing",
+   "games": 102,
+   "goals": 170,
+   "xg_base": 189.426,
+   "pts": 1.6078,
+   "exp_pts": 1.7432,
+   "goal_ratio": 0.8974,
+   "pts_edge": -0.1354,
+   "noise": 0.1287
+  },
+  {
+   "for": "Balanced",
+   "against": "Low-block",
+   "games": 39,
+   "goals": 69,
+   "xg_base": 69.028,
+   "pts": 1.6154,
+   "exp_pts": 1.7619,
+   "goal_ratio": 0.9996,
+   "pts_edge": -0.1465,
+   "noise": 0.2082
+  },
+  {
+   "for": "Possession",
+   "against": "Balanced",
+   "games": 41,
+   "goals": 69,
+   "xg_base": 74.825,
+   "pts": 1.5854,
+   "exp_pts": 1.7328,
+   "goal_ratio": 0.9222,
+   "pts_edge": -0.1474,
+   "noise": 0.203
+  },
+  {
+   "for": "Low-block",
+   "against": "Possession",
+   "games": 46,
+   "goals": 39,
+   "xg_base": 40.551,
+   "pts": 0.5,
+   "exp_pts": 0.7144,
+   "goal_ratio": 0.9618,
+   "pts_edge": -0.2144,
+   "noise": 0.1917
+  },
+  {
+   "for": "Direct",
+   "against": "Possession",
+   "games": 51,
+   "goals": 54,
+   "xg_base": 52.914,
+   "pts": 0.5686,
+   "exp_pts": 0.8172,
+   "goal_ratio": 1.0205,
+   "pts_edge": -0.2486,
+   "noise": 0.182
+  },
+  {
+   "for": "Balanced",
+   "against": "Direct",
+   "games": 43,
+   "goals": 78,
+   "xg_base": 77.657,
+   "pts": 1.4186,
+   "exp_pts": 1.7941,
+   "goal_ratio": 1.0044,
+   "pts_edge": -0.3755,
+   "noise": 0.1982
+  },
+  {
+   "for": "Pressing",
+   "against": "Counter",
+   "games": 54,
+   "goals": 72,
+   "xg_base": 87.253,
+   "pts": 1.1852,
+   "exp_pts": 1.564,
+   "goal_ratio": 0.8252,
+   "pts_edge": -0.3788,
+   "noise": 0.1769
+  }
+ ],
+ "shape_matchups": [
+  {
+   "for": "4-3-3",
+   "against": "Back three",
+   "games": 103,
+   "goals": 210,
+   "xg_base": 210.466,
+   "pts": 2.2816,
+   "exp_pts": 1.968,
+   "goal_ratio": 0.9978,
+   "pts_edge": 0.3135,
+   "noise": 0.1281
+  },
+  {
+   "for": "4-2-3-1",
+   "against": "4-3-3",
+   "games": 253,
+   "goals": 362,
+   "xg_base": 326.492,
+   "pts": 1.3874,
+   "exp_pts": 1.123,
+   "goal_ratio": 1.1088,
+   "pts_edge": 0.2644,
+   "noise": 0.0817
+  },
+  {
+   "for": "4-2-3-1",
+   "against": "4-4-2",
+   "games": 64,
+   "goals": 100,
+   "xg_base": 102.463,
+   "pts": 1.5938,
+   "exp_pts": 1.5405,
+   "goal_ratio": 0.976,
+   "pts_edge": 0.0532,
+   "noise": 0.1625
+  },
+  {
+   "for": "4-2-3-1",
+   "against": "Back three",
+   "games": 305,
+   "goals": 543,
+   "xg_base": 516.429,
+   "pts": 1.7148,
+   "exp_pts": 1.6624,
+   "goal_ratio": 1.0515,
+   "pts_edge": 0.0524,
+   "noise": 0.0744
+  },
+  {
+   "for": "4-2-3-1",
+   "against": "4-2-3-1",
+   "games": 708,
+   "goals": 1013,
+   "xg_base": 1018.607,
+   "pts": 1.3828,
+   "exp_pts": 1.3764,
+   "goal_ratio": 0.9945,
+   "pts_edge": 0.0064,
+   "noise": 0.0489
+  },
+  {
+   "for": "Back three",
+   "against": "Back three",
+   "games": 106,
+   "goals": 158,
+   "xg_base": 146.395,
+   "pts": 1.3774,
+   "exp_pts": 1.3769,
+   "goal_ratio": 1.0793,
+   "pts_edge": 0.0005,
+   "noise": 0.1263
+  },
+  {
+   "for": "4-3-3",
+   "against": "4-3-3",
+   "games": 68,
+   "goals": 99,
+   "xg_base": 103.34,
+   "pts": 1.3676,
+   "exp_pts": 1.3976,
+   "goal_ratio": 0.958,
+   "pts_edge": -0.0299,
+   "noise": 0.1576
+  },
+  {
+   "for": "4-4-2",
+   "against": "4-2-3-1",
+   "games": 64,
+   "goals": 97,
+   "xg_base": 85.777,
+   "pts": 1.125,
+   "exp_pts": 1.2266,
+   "goal_ratio": 1.1308,
+   "pts_edge": -0.1016,
+   "noise": 0.1625
+  },
+  {
+   "for": "Back three",
+   "against": "4-2-3-1",
+   "games": 305,
+   "goals": 384,
+   "xg_base": 370.835,
+   "pts": 0.9869,
+   "exp_pts": 1.1016,
+   "goal_ratio": 1.0355,
+   "pts_edge": -0.1147,
+   "noise": 0.0744
+  },
+  {
+   "for": "Back three",
+   "against": "4-3-3",
+   "games": 103,
+   "goals": 90,
+   "xg_base": 108.305,
+   "pts": 0.5922,
+   "exp_pts": 0.8292,
+   "goal_ratio": 0.831,
+   "pts_edge": -0.2369,
+   "noise": 0.1281
+  },
+  {
+   "for": "4-3-3",
+   "against": "4-2-3-1",
+   "games": 253,
+   "goals": 408,
+   "xg_base": 438.117,
+   "pts": 1.3518,
+   "exp_pts": 1.6542,
+   "goal_ratio": 0.9313,
+   "pts_edge": -0.3024,
+   "noise": 0.0817
+  }
+ ],
+ "style": [
+  [
+   "Balanced",
+   "Balanced",
+   0.9388799471751063
+  ],
+  [
+   "Balanced",
+   "Counter",
+   0.9782111358293495
+  ],
+  [
+   "Balanced",
+   "Direct",
+   1.0029152536610657
+  ],
+  [
+   "Balanced",
+   "Low-block",
+   0.9997431852368198
+  ],
+  [
+   "Balanced",
+   "Possession",
+   0.9007227751049013
+  ],
+  [
+   "Balanced",
+   "Pressing",
+   0.981675392670157
+  ],
+  [
+   "Balanced",
+   "Wide",
+   1.0744600838078866
+  ],
+  [
+   "Counter",
+   "Balanced",
+   1.1646749037877253
+  ],
+  [
+   "Counter",
+   "Counter",
+   0.9150640544838138
+  ],
+  [
+   "Counter",
+   "Direct",
+   0.9985233105970044
+  ],
+  [
+   "Counter",
+   "Low-block",
+   0.9485816754811129
+  ],
+  [
+   "Counter",
+   "Possession",
+   0.9993018576063298
+  ],
+  [
+   "Counter",
+   "Pressing",
+   1.0645303887340207
+  ],
+  [
+   "Counter",
+   "Wide",
+   1.054425952937455
+  ],
+  [
+   "Direct",
+   "Balanced",
+   1.1197448339045164
+  ],
+  [
+   "Direct",
+   "Counter",
+   1.0713639715601564
+  ],
+  [
+   "Direct",
+   "Direct",
+   1.0314848469964144
+  ],
+  [
+   "Direct",
+   "Low-block",
+   1.0686834641785523
+  ],
+  [
+   "Direct",
+   "Possession",
+   1.0116882278235788
+  ],
+  [
+   "Direct",
+   "Pressing",
+   1.1043775528325341
+  ],
+  [
+   "Direct",
+   "Wide",
+   1.038937573403198
+  ],
+  [
+   "Low-block",
+   "Balanced",
+   1.0153482880755609
+  ],
+  [
+   "Low-block",
+   "Counter",
+   0.8949530516431925
+  ],
+  [
+   "Low-block",
+   "Direct",
+   0.9710989361393745
+  ],
+  [
+   "Low-block",
+   "Low-block",
+   1.0611440936581036
+  ],
+  [
+   "Low-block",
+   "Possession",
+   0.9807451179997765
+  ],
+  [
+   "Low-block",
+   "Pressing",
+   0.9590407052442378
+  ],
+  [
+   "Low-block",
+   "Wide",
+   1.0160634797754984
+  ],
+  [
+   "Possession",
+   "Balanced",
+   0.9492706292183758
+  ],
+  [
+   "Possession",
+   "Counter",
+   0.9916619444669311
+  ],
+  [
+   "Possession",
+   "Direct",
+   1.009291007631899
+  ],
+  [
+   "Possession",
+   "Low-block",
+   1.0046031817432115
+  ],
+  [
+   "Possession",
+   "Possession",
+   0.9136192829280306
+  ],
+  [
+   "Possession",
+   "Pressing",
+   0.9153278181200039
+  ],
+  [
+   "Possession",
+   "Wide",
+   1.0388462176051279
+  ],
+  [
+   "Pressing",
+   "Balanced",
+   0.9632201972066614
+  ],
+  [
+   "Pressing",
+   "Counter",
+   0.8801364211452776
+  ],
+  [
+   "Pressing",
+   "Direct",
+   1.0825177122294638
+  ],
+  [
+   "Pressing",
+   "Low-block",
+   0.9574223636843314
+  ],
+  [
+   "Pressing",
+   "Possession",
+   1.1095618120865103
+  ],
+  [
+   "Pressing",
+   "Pressing",
+   1.1133241134789644
+  ],
+  [
+   "Pressing",
+   "Wide",
+   0.9137567357535077
+  ],
+  [
+   "Wide",
+   "Balanced",
+   0.8416531228233108
+  ],
+  [
+   "Wide",
+   "Counter",
+   0.9428085593548495
+  ],
+  [
+   "Wide",
+   "Direct",
+   0.9887615413539069
+  ],
+  [
+   "Wide",
+   "Low-block",
+   1.0100193923723335
+  ],
+  [
+   "Wide",
+   "Possession",
+   1.0518934081346423
+  ],
+  [
+   "Wide",
+   "Pressing",
+   0.9831908856480004
+  ],
+  [
+   "Wide",
+   "Wide",
+   0.97981889154037
+  ]
+ ],
+ "shape": [
+  [
+   "4-2-3-1",
+   "4-2-3-1",
+   0.9940659697661831
+  ],
+  [
+   "4-2-3-1",
+   "4-3-3",
+   1.0631879391812653
+  ],
+  [
+   "4-2-3-1",
+   "4-4-2",
+   0.9929105240327984
+  ],
+  [
+   "4-2-3-1",
+   "Back three",
+   0.9599137719654666
+  ],
+  [
+   "4-3-3",
+   "4-2-3-1",
+   0.9701288404233706
+  ],
+  [
+   "4-3-3",
+   "4-3-3",
+   1.056189367956461
+  ],
+  [
+   "4-3-3",
+   "4-4-2",
+   1.0761440434917855
+  ],
+  [
+   "4-3-3",
+   "Back three",
+   0.9938706665821513
+  ],
+  [
+   "4-4-2",
+   "4-2-3-1",
+   0.9842287294173852
+  ],
+  [
+   "4-4-2",
+   "4-3-3",
+   0.9370850905247604
+  ],
+  [
+   "4-4-2",
+   "4-4-2",
+   1.0183470373680208
+  ],
+  [
+   "4-4-2",
+   "Back three",
+   1.2049200750801616
+  ],
+  [
+   "Back three",
+   "4-2-3-1",
+   1.0077276444477605
+  ],
+  [
+   "Back three",
+   "4-3-3",
+   0.9727632488366003
+  ],
+  [
+   "Back three",
+   "4-4-2",
+   0.992242789229066
+  ],
+  [
+   "Back three",
+   "Back three",
+   0.9708030796391396
+  ]
+ ],
+ "norms": {
+  "possession": {
+   "mean": 50.21043438290049,
+   "std": 6.726833808030349
+  },
+  "pass_acc": {
+   "mean": 0.8154240710140586,
+   "std": 0.03950687380579977
+  },
+  "long_share": {
+   "mean": 0.12149775572545435,
+   "std": 0.03155974649014776
+  },
+  "ppda": {
+   "mean": 12.752819726246434,
+   "std": 1.5319432992930282
+  },
+  "crosses": {
+   "mean": 18.03151984765407,
+   "std": 2.723269922169683
+  },
+  "clearances": {
+   "mean": 24.08182027120202,
+   "std": 5.1203211198606535
+  },
+  "shots": {
+   "mean": 13.265915881406572,
+   "std": 2.3285603212374086
+  },
+  "shots_per_100_passes": {
+   "mean": 3.0207449173597425,
+   "std": 0.4001316652089075
+  }
+ }
+}
