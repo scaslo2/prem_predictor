@@ -78,10 +78,7 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
       <h1>Premier League Predictor</h1>
       <div class="sub" id="runinfo">Loading…</div>
     </div>
-    <div class="seg" role="group" aria-label="Model variant">
-      <button data-variant="base" aria-pressed="true">Base model</button>
-      <button data-variant="sentiment" aria-pressed="false">+ News sentiment</button>
-    </div>
+    <div class="seg" role="group" aria-label="Model variant" id="variants"></div>
   </div>
 
   <div class="card">
@@ -115,6 +112,27 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
       <div class="scroll"><table id="sent"></table></div>
     </div>
   </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Lucky or unlucky? Goals vs xG this season</h2>
+      <div class="sub" style="margin-bottom:10px">xG from shots on target. Positive = results better than chances deserve (likely to cool off). The xG variant corrects for this.</div>
+      <div class="scroll"><table id="luck"></table></div>
+    </div>
+    <div class="card">
+      <h2>Who's missing</h2>
+      <div class="sub" style="margin-bottom:10px">Injuries, suspensions and doubts from Fantasy Premier League, weighted by how important each player is. Used by the availability variant for games in the next 10 days.</div>
+      <div class="scroll"><table id="avail"></table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Key players</h2>
+    <div class="sub" style="margin-bottom:10px">Importance blends share of the team's xG + xA, minutes, position and how often the player is in the news. Tone is the average mood of headlines naming him.</div>
+    <select id="teampick" style="margin-bottom:10px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);font:inherit"></select>
+    <div class="scroll"><table id="players"></table></div>
+    <div id="mgr" class="sub" style="margin-top:8px"></div>
+  </div>
+
   <footer>Model: Dixon-Coles team ratings with time decay. Data: football-data.co.uk / openfootball. Every run is logged in <code>data/predictions/</code>.</footer>
 </div>
 </div>
@@ -124,6 +142,7 @@ const $ = s => document.querySelector(s);
 const pct = v => v == null ? "–" : (v * 100).toFixed(v >= 0.995 || v < 0.005 ? 0 : 0) + "%";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let latest, history, variant = "base", picked = [];
+const LABELS = {"base": "Base", "sentiment": "+ News mood", "xg": "+ xG", "availability": "+ Injuries", "xg+availability": "xG + injuries"};
 const SERIES = ["--s1", "--s2", "--s3", "--s4"];
 
 function cssVar(n) { return getComputedStyle($(".viz-root")).getPropertyValue(n).trim(); }
@@ -140,7 +159,7 @@ function renderMatches() {
   const rows = latest.matches[variant] || [];
   const base = Object.fromEntries((latest.matches.base || []).map(m => [m.home + "|" + m.away, m]));
   if (!rows.length) { $("#matches").innerHTML = `<tr><td class="empty">No fixtures in the next two weeks.</td></tr>`; return; }
-  $("#matches").innerHTML = `<tr><th class="l">Date</th><th class="l">Home</th><th class="l">Away</th><th class="l" style="width:34%">Win / draw / win</th><th>xG</th><th>Likely</th>${variant === "sentiment" ? "<th>Home win vs base</th>" : ""}</tr>` +
+  $("#matches").innerHTML = `<tr><th class="l">Date</th><th class="l">Home</th><th class="l">Away</th><th class="l" style="width:34%">Win / draw / win</th><th>xG</th><th>Likely</th>${variant !== "base" ? "<th>Home win vs base</th>" : ""}</tr>` +
     rows.map(m => {
       const b = base[m.home + "|" + m.away];
       const d = b ? m.p_home - b.p_home : 0;
@@ -149,7 +168,7 @@ function renderMatches() {
         <span style="width:${m.p_home*100}%;background:var(--home)"></span><span style="width:${m.p_draw*100}%;background:var(--draw)"></span><span style="width:${m.p_away*100}%;background:var(--away)"></span></div>
         <div class="pl"><span>${pct(m.p_home)}</span><span>${pct(m.p_draw)}</span><span>${pct(m.p_away)}</span></div></td>
       <td>${m.xg_home.toFixed(2)} – ${m.xg_away.toFixed(2)}</td><td>${esc(m.likely_score)}</td>
-      ${variant === "sentiment" ? `<td class="${d > 0.0005 ? "delta-pos" : d < -0.0005 ? "delta-neg" : ""}">${d >= 0 ? "+" : ""}${(d*100).toFixed(1)} pts</td>` : ""}</tr>`;
+      ${variant !== "base" ? `<td class="${d > 0.0005 ? "delta-pos" : d < -0.0005 ? "delta-neg" : ""}">${d >= 0 ? "+" : ""}${(d*100).toFixed(1)} pts</td>` : ""}</tr>`;
     }).join("");
 }
 
@@ -221,15 +240,17 @@ function renderScore() {
   const sc = latest.scorecard || [];
   if (!sc.length) { $("#score").innerHTML = `<div class="empty">No predicted games have been played yet. This fills in after the first matchday following a run.</div>`; return; }
   const get = v => sc.find(s => s.variant === v);
-  const b = get("base"), s = get("sentiment");
+  const b = get("base");
   const tile = (k, v) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`;
-  let html = `<div class="tiles">${tile("Games graded", b?.n ?? 0)}${tile("Base accuracy", b ? pct(b.accuracy) : "–")}${tile("Sentiment accuracy", s ? pct(s.accuracy) : "–")}</div>`;
+  let html = `<div class="tiles">${tile("Games graded", b?.n ?? 0)}${tile("Base accuracy", b ? pct(b.accuracy) : "–")}</div>`;
   html += `<table style="margin-top:12px"><tr><th class="l">Variant</th><th>Games</th><th>Accuracy</th><th>Log loss</th><th>Brier</th><th>RPS</th></tr>` +
-    sc.map(r => `<tr><td class="l">${esc(r.variant)}</td><td>${r.n}</td><td>${pct(r.accuracy)}</td><td>${r.log_loss.toFixed(3)}</td><td>${r.brier.toFixed(3)}</td><td>${r.rps.toFixed(3)}</td></tr>`).join("") + "</table>";
-  if (b && s) {
-    const better = s.log_loss < b.log_loss;
-    html += `<p class="sub">${better ? "Sentiment is helping so far" : "Sentiment is not helping so far"} (log loss ${s.log_loss.toFixed(3)} vs ${b.log_loss.toFixed(3)} over ${s.n} games). Treat anything under ~100 games as noise.</p>`;
-  }
+    sc.map(r => `<tr><td class="l">${esc(LABELS[r.variant] || r.variant)}</td><td>${r.n}</td><td>${pct(r.accuracy)}</td><td>${r.log_loss.toFixed(3)}</td><td>${r.brier.toFixed(3)}</td><td>${r.rps.toFixed(3)}</td></tr>`).join("") + "</table>";
+  const verdicts = sc.filter(r => r.variant !== "base" && !r.variant.startsWith("base (")).map(r => {
+    const same = get(`base (same games as ${r.variant})`); if (!same) return "";
+    const better = r.log_loss < same.log_loss;
+    return `<li>${esc(LABELS[r.variant] || r.variant)}: ${better ? "helping" : "not helping"} so far (log loss ${r.log_loss.toFixed(3)} vs base ${same.log_loss.toFixed(3)} on the same ${r.n} games)</li>`;
+  }).join("");
+  if (verdicts) html += `<ul class="sub">${verdicts}</ul><p class="sub">Treat anything under ~100 games as noise.</p>`;
   $("#score").innerHTML = html;
 }
 
@@ -246,9 +267,45 @@ function renderSent() {
     }).join("");
 }
 
+function renderLuck() {
+  const l = latest.luck || [];
+  if (!l.length) { $("#luck").innerHTML = `<tr><td class="empty">No shot data this run.</td></tr>`; return; }
+  $("#luck").innerHTML = `<tr><th class="l">Team</th><th>Goals for</th><th>xG for</th><th>Goals against</th><th>xG against</th><th>Luck</th></tr>` +
+    l.map(r => `<tr><td class="l">${esc(r.team)}</td><td>${r.gf}</td><td>${r.xgf.toFixed(1)}</td><td>${r.ga}</td><td>${r.xga.toFixed(1)}</td>
+      <td class="${r.luck > 2 ? "delta-neg" : r.luck < -2 ? "delta-pos" : ""}">${r.luck > 0 ? "+" : ""}${r.luck.toFixed(1)}</td></tr>`).join("");
+}
+
+function renderAvail() {
+  const a = (latest.availability || []).slice().sort((x, y) => (x.att_mult / x.def_mult) - (y.att_mult / y.def_mult));
+  if (!a.length) { $("#avail").innerHTML = `<tr><td class="empty">Availability wasn't fetched this run.</td></tr>`; return; }
+  const f = v => { const n = Math.round((v - 1) * 100); return n === 0 ? "0%" : `${n > 0 ? "+" : ""}${n}%`; };
+  $("#avail").innerHTML = `<tr><th class="l">Team</th><th>Own xG</th><th>Opponent xG</th><th class="l">Main absentees (chance out)</th></tr>` +
+    a.map(r => `<tr><td class="l">${esc(r.team)}</td><td class="${r.att_mult < 0.97 ? "delta-neg" : ""}">${f(r.att_mult)}</td>
+      <td class="${r.def_mult > 1.03 ? "delta-neg" : ""}">${f(r.def_mult)}</td><td class="l" style="white-space:normal">${esc(r.players_out || "–")}</td></tr>`).join("");
+}
+
+function renderPlayers() {
+  const p = latest.key_players || [];
+  const sel = $("#teampick");
+  if (!p.length) { sel.style.display = "none"; $("#players").innerHTML = `<tr><td class="empty">Player data wasn't fetched this run.</td></tr>`; return; }
+  const teams = [...new Set(p.map(r => r.team))].sort();
+  if (!sel.options.length) {
+    sel.innerHTML = teams.map(t => `<option>${esc(t)}</option>`).join("");
+    sel.addEventListener("change", renderPlayers);
+  }
+  const rows = p.filter(r => r.team === sel.value);
+  $("#players").innerHTML = `<tr><th class="l">Player</th><th class="l">Pos</th><th>Minutes</th><th>Share of xG+xA</th><th>Importance</th><th>In headlines</th><th>Tone</th><th>Chance out</th><th class="l">Club news</th></tr>` +
+    rows.map(r => `<tr><td class="l"><b>${esc(r.player)}</b></td><td class="l">${esc(r.position)}</td><td>${pct(r.minutes_share)}</td><td>${pct(r.attack_share)}</td>
+      <td>${(r.importance * 100).toFixed(1)}</td><td>${r.mentions}</td>
+      <td class="${r.news_tone > 0.15 ? "delta-pos" : r.news_tone < -0.15 ? "delta-neg" : ""}">${r.news_tone == null ? "–" : r.news_tone.toFixed(2)}</td>
+      <td class="${r.prob_out > 0 ? "delta-neg" : ""}">${r.prob_out > 0 ? pct(r.prob_out) : "–"}</td><td class="l" style="white-space:normal">${esc(r.news || "")}</td></tr>`).join("");
+  const mg = latest.manager_changes || [];
+  $("#mgr").textContent = mg.length ? "Manager change headlines: " + mg.map(m => `${m.team}: "${m.headline}"`).join(" · ") : "";
+}
+
 function render() {
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.variant === variant));
-  renderMatches(); renderTable(); renderChips(); renderTrend(); renderScore(); renderSent();
+  document.querySelectorAll("#variants button").forEach(b => b.setAttribute("aria-pressed", b.dataset.variant === variant));
+  renderMatches(); renderTable(); renderChips(); renderTrend(); renderScore(); renderSent(); renderLuck(); renderAvail(); renderPlayers();
 }
 
 Promise.all([fetch("data/latest.json").then(r => r.json()), fetch("data/history.json").then(r => r.json()).catch(() => [])])
@@ -256,9 +313,8 @@ Promise.all([fetch("data/latest.json").then(r => r.json()), fetch("data/history.
     latest = l; history = h;
     const m = l.meta;
     $("#runinfo").textContent = `Last run ${m.run_at.replace("T", " ").slice(0, 16)} UTC · data up to ${m.as_of} · ${m.n_results} matches used`;
-    const sBtn = document.querySelector('[data-variant="sentiment"]');
-    if (!m.variants.includes("sentiment")) sBtn.disabled = true;
-    document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { if (!b.disabled) { variant = b.dataset.variant; render(); } }));
+    $("#variants").innerHTML = m.variants.map(v => `<button data-variant="${esc(v)}" aria-pressed="${v === "base"}">${esc(LABELS[v] || v)}</button>`).join("");
+    document.querySelectorAll("#variants button").forEach(b => b.addEventListener("click", () => { variant = b.dataset.variant; render(); }));
     render();
     window.addEventListener("resize", renderTrend);
   })

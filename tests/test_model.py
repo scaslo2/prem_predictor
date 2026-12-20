@@ -104,3 +104,67 @@ def test_bbc_rows_without_query_team_and_bom_header():
     assert list(scored["team"]) == ["Arsenal"]
     raw = "\ufeffDiv,Date,HomeTeam,AwayTeam\nE0,26/12/2026,Arsenal,Chelsea\n".encode("utf-8")
     assert "Div" in data._read_csv(raw).columns
+
+
+def test_xg_blend_moves_toward_chances():
+    from epl import xg
+    res, teams = synthetic_results()
+    # T00 converts few chances (lots of shots, few goals): xG should rate it higher than goals do.
+    res = res.assign(hs=12, as_=12, hst=4, ast=4)
+    res.loc[res["home"] == "T05", "hst"] = 9
+    a, b = xg.fit_shot_values(res)
+    assert a > 0
+    goals_model = DixonColes().fit(res)
+    xg_model = xg.fit_xg_model(res, res["date"].max(), 0.003, 0.05)
+    blended = xg.blend(goals_model, xg_model, 0.5)
+    assert blended.attack["T05"] > goals_model.attack["T05"]
+    assert xg.blend(goals_model, xg_model, 0.0).attack == goals_model.attack
+    luck = xg.team_luck(res)
+    assert set(luck.columns) >= {"team", "gf", "xgf", "luck"}
+
+
+def test_availability_weights_missing_players():
+    from epl import players
+    payload = {
+        "teams": [{"id": 1, "name": "Arsenal"}, {"id": 2, "name": "Man Utd"}],
+        "elements": [
+            {"web_name": "Star", "first_name": "A", "second_name": "Star", "team": 1, "element_type": 4,
+             "status": "i", "chance_of_playing_next_round": 0, "news": "Knee injury", "minutes": 900,
+             "starts": 10, "goals_scored": 8, "assists": 2, "expected_goals": "7.0", "expected_assists": "2.0",
+             "expected_goal_involvements": "9.0"},
+            {"web_name": "Squad", "first_name": "B", "second_name": "Squad", "team": 1, "element_type": 3,
+             "status": "a", "chance_of_playing_next_round": None, "news": "", "minutes": 900, "starts": 10,
+             "goals_scored": 1, "assists": 1, "expected_goals": "1.0", "expected_assists": "0.0",
+             "expected_goal_involvements": "1.0"},
+            {"web_name": "Keeper", "first_name": "C", "second_name": "Keeper", "team": 2, "element_type": 1,
+             "status": "d", "chance_of_playing_next_round": 25, "news": "Doubt", "minutes": 900, "starts": 10,
+             "goals_scored": 0, "assists": 0, "expected_goals": "0", "expected_assists": "0",
+             "expected_goal_involvements": "0"},
+            {"web_name": "Gone", "first_name": "D", "second_name": "Gone", "team": 2, "element_type": 4,
+             "status": "u", "chance_of_playing_next_round": 0, "news": "Left", "minutes": 0, "starts": 0,
+             "goals_scored": 0, "assists": 0, "expected_goals": "0", "expected_assists": "0",
+             "expected_goal_involvements": "0"},
+        ],
+    }
+    p = players.parse_players(payload)
+    assert set(p["team"]) == {"Arsenal", "Man United"}
+    imp = players.player_importance(p)
+    assert "Gone" not in set(imp["player"])
+    star = imp.set_index("player").loc["Star"]
+    assert star["prob_out"] == 1 and abs(star["attack_share"] - 0.9) < 1e-9
+    avail = players.team_availability(imp).set_index("team")
+    assert avail.loc["Arsenal", "att_mult"] < 0.75   # 90% of xGI missing, clipped at 0.7
+    assert avail.loc["Man United", "def_mult"] > 1.0
+    adj = players.AvailabilityAdjustment(avail.reset_index())
+    f = pd.DataFrame({"home": ["Arsenal"], "away": ["Man United"]}).iloc[0]
+    mh, ma = adj.multipliers(f)
+    assert mh < 1      # Arsenal lose their striker
+    assert ma >= 1     # and concede a bit more
+
+
+def test_manager_change_detection():
+    from epl import players
+    heads = pd.DataFrame({"title": ["Chelsea sack manager after poor run", "Fulham appoint new head coach",
+                                    "Arsenal win again"]})
+    mg = players.manager_changes(heads, ["Chelsea", "Fulham", "Arsenal"])
+    assert set(mg["team"]) == {"Chelsea", "Fulham"}

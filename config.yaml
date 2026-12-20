@@ -31,3 +31,23 @@ sentiment:
   horizon_days: 10
   lookback_days: 7
   max_articles_per_team: 30
+
+xg:
+  # Rate teams partly on shot-based xG (chances) instead of only goals.
+  # Catches teams over/under-performing their chances. 0 = base model, 1 = pure xG.
+  # Backtest: 0.5 cut log loss 1.043 -> 1.028 on 2025/26 and 1.040 -> 1.036 on 2026/27 so far.
+  enabled: true
+  blend: 0.5
+
+availability:
+  # Injuries / suspensions / doubts from Fantasy Premier League, weighted by player importance.
+  enabled: true
+  # Losing players who make up 100% of a team's xG+xA would cut its xG by this fraction
+  # (a replacement still plays, so it's well under 1).
+  attack_weight: 0.5
+  # Same idea for defenders and keepers: raises the opponent's xG.
+  defence_weight: 0.3
+  # How much headline mentions add to a player's importance (0 = stats only).
+  media_weight: 0.2
+  # Manager changes spotted in headlines are logged. Set e.g. 0.03 to test a "new manager bounce".
+  manager_change_effect: 0.0

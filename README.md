@@ -15,8 +15,30 @@ watch trends and grade the model against what actually happened.
 | Match predictions | Home / draw / away probabilities, expected goals and most likely score for the next 14 days of fixtures. | `epl/model.py` |
 | Predicted table | Plays out every remaining fixture 10,000 times. Gives expected points, likely range, and title / top 4 / relegation odds. | `epl/simulate.py` |
 | News sentiment (experimental) | Pulls the last 7 days of headlines per team (Google News + BBC), scores tone with VADER, and nudges expected goals a little for games in the next 10 days. **Always runs as a separate variant next to the base model**, so it can't quietly skew the main prediction. | `epl/sentiment.py` |
+| xG variant | Rates teams partly on shot-based xG (chances created and allowed) instead of only goals, so a team on a lucky or unlucky run gets pulled back toward its real level. Backtestable. | `epl/xg.py` |
+| Injuries variant | Injuries, suspensions and doubts from the Fantasy Premier League API, weighted by each player's importance (share of team xG + xA, minutes, position, and how often he's in the headlines). Manager changes in headlines are flagged. | `epl/players.py` |
 | Logging | Every run is saved under `data/predictions/runs/<date-time>/` and appended to `match_log.csv` and `table_log.csv`. | `epl/logbook.py` |
 | Grading | Each run grades all earlier predictions against actual results (accuracy, log loss, Brier, RPS), base and sentiment side by side. | `epl/evaluate.py` |
+
+### Variants
+
+Every run logs each of these side by side, and the scorecard grades each one against
+the base model **on the same games**:
+
+| Variant | What changes | Can be backtested? |
+|---|---|---|
+| `base` | Dixon-Coles on goals | yes |
+| `sentiment` | general news mood nudges xG | no (no headline archive) |
+| `xg` | ratings blend goals and shot-based xG | yes: `python -m epl backtest --season 2025 --xg-blend 0.5` |
+| `availability` | missing players lower a team's xG / raise the opponent's | no (FPL only has current status) |
+| `xg+availability` | both | partly |
+
+xG backtest (walk-forward, log loss, lower is better; bookmakers in brackets):
+
+| Season | Base | xG blend 0.5 | Pure xG |
+|---|---|---|---|
+| 2025/26 | 1.043 | 1.028 | 1.025 (books 1.015) |
+| 2026/27 so far (150 games) | 1.040 | 1.036 | 1.051 (books 1.043) |
 
 ### Is sentiment helping or skewing?
 
@@ -67,9 +89,9 @@ being confident when right and punishes being confident when wrong.
 ## Next nuances to try
 
 Each plugs in as another `MatchAdjustment` variant so it gets the same side-by-side test:
-injuries and suspensions, shots and shots on target (already in the football-data files),
-manager changes, rest days and fixture congestion, a better prior for promoted teams
-from Championship form, and blending with bookmaker odds.
+true xG from Understat when it's reachable (shot-based xG is a proxy), rest days and
+fixture congestion, a better prior for promoted teams from Championship form, and
+blending with bookmaker odds.
 
 ## Setup (one time)
 
