@@ -118,8 +118,9 @@ def score_headlines(headlines: pd.DataFrame, teams: list[str]) -> pd.DataFrame:
             if " " in phrase and phrase in low:
                 compound = float(np.clip(compound + val / 4, -1, 1))
         mentioned = [t for t, p in patterns.items() if p.search(h.title)]
-        if not mentioned and h.query_team:
-            mentioned = [h.query_team] if patterns[h.query_team].search(text) else []
+        qt = h.query_team if isinstance(h.query_team, str) else None  # BBC rows have no query team
+        if not mentioned and qt in patterns:
+            mentioned = [qt] if patterns[qt].search(text) else []
         for team in mentioned:
             key = (team, h.title)
             if key in seen:
