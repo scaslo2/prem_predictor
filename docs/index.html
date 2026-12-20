@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premier League Predictor</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e4e4e0;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #ececec;
+  --home: #257de0; --draw: #b9b9b9; --away: #f47230;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --muted-line: #d6d6d6;
+  --seq-0: #ffffff; --seq-1: #1757ac;
+  --pos: #008a17; --neg: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2a2a;
+    --home: #338ced; --draw: #5a5a5a; --away: #e76624;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --muted-line: #3a3a3a;
+    --seq-0: #191919; --seq-1: #519ced;
+    --pos: #0aac23; --neg: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--surface-0);
+  color: var(--text-primary); min-height: 100vh; padding: 24px; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+.sub { color: var(--text-secondary); font-size: 13px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--surface-1); color: var(--text-primary); border: 0; padding: 7px 14px; cursor: pointer; font: inherit; }
+.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 12px; }
+th:first-child, td:first-child, td.l, th.l { text-align: left; }
+.probbar { display: flex; height: 18px; width: 100%; min-width: 160px; gap: 2px; }
+.probbar span { display: block; height: 100%; }
+.probbar span:first-child { border-radius: 4px 0 0 4px; }
+.probbar span:last-child { border-radius: 0 4px 4px 0; }
+.pl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.tiles { display: flex; gap: 12px; flex-wrap: wrap; }
+.tile { flex: 1 1 150px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.tile .k { font-size: 12px; color: var(--text-secondary); }
+.tile .v { font-size: 24px; font-weight: 600; }
+.delta-pos { color: var(--pos); } .delta-neg { color: var(--neg); }
+.empty { color: var(--text-secondary); font-style: italic; padding: 8px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chips button { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
+.chips button i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+#trend { position: relative; }
+#trend svg { width: 100%; height: 320px; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; white-space: nowrap; }
+.scroll { overflow-x: auto; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <div class="bar">
+    <div>
+      <h1>Premier League Predictor</h1>
+      <div class="sub" id="runinfo">Loading…</div>
+    </div>
+    <div class="seg" role="group" aria-label="Model variant">
+      <button data-variant="base" aria-pressed="true">Base model</button>
+      <button data-variant="sentiment" aria-pressed="false">+ News sentiment</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Upcoming games</h2>
+    <div class="legend"><span><i style="background:var(--home)"></i>Home win</span><span><i style="background:var(--draw)"></i>Draw</span><span><i style="background:var(--away)"></i>Away win</span></div>
+    <div class="scroll"><table id="matches"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Predicted final table</h2>
+    <div class="sub" style="margin-bottom:8px">From simulating every remaining game 10,000 times. Shaded cells are probabilities.</div>
+    <div class="scroll"><table id="table"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>How the prediction has moved</h2>
+    <div class="sub" style="margin-bottom:8px">Expected final points at each run. Pick up to 4 teams.</div>
+    <div class="chips" id="chips"></div>
+    <div id="trend"><svg></svg><div class="tip"></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Scorecard vs actual results</h2>
+      <div class="sub" style="margin-bottom:10px">Each variant's last prediction before kickoff. Lower log loss and Brier are better.</div>
+      <div id="score"></div>
+    </div>
+    <div class="card">
+      <h2>News sentiment this run</h2>
+      <div class="sub" style="margin-bottom:10px">z-score vs the league. Shrunk toward 0 when a team has few articles.</div>
+      <div class="scroll"><table id="sent"></table></div>
+    </div>
+  </div>
+  <footer>Model: Dixon-Coles team ratings with time decay. Data: football-data.co.uk / openfootball. Every run is logged in <code>data/predictions/</code>.</footer>
+</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const pct = v => v == null ? "–" : (v * 100).toFixed(v >= 0.995 || v < 0.005 ? 0 : 0) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let latest, history, variant = "base", picked = [];
+const SERIES = ["--s1", "--s2", "--s3", "--s4"];
+
+function cssVar(n) { return getComputedStyle($(".viz-root")).getPropertyValue(n).trim(); }
+function shade(v) { // sequential blue, light->dark
+  const a = cssVar("--seq-0"), b = cssVar("--seq-1");
+  const p = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)]; const t = Math.min(1, Math.max(0, v));
+  const c = x.map((xi, i) => Math.round(xi + (y[i] - xi) * t));
+  return `rgb(${c.join(",")})`;
+}
+function ink(v) { return v > 0.55 ? "#ffffff" : "var(--text-primary)"; }
+
+function renderMatches() {
+  const rows = latest.matches[variant] || [];
+  const base = Object.fromEntries((latest.matches.base || []).map(m => [m.home + "|" + m.away, m]));
+  if (!rows.length) { $("#matches").innerHTML = `<tr><td class="empty">No fixtures in the next two weeks.</td></tr>`; return; }
+  $("#matches").innerHTML = `<tr><th class="l">Date</th><th class="l">Home</th><th class="l">Away</th><th class="l" style="width:34%">Win / draw / win</th><th>xG</th><th>Likely</th>${variant === "sentiment" ? "<th>Home win vs base</th>" : ""}</tr>` +
+    rows.map(m => {
+      const b = base[m.home + "|" + m.away];
+      const d = b ? m.p_home - b.p_home : 0;
+      return `<tr><td class="l">${esc(m.date)}</td><td class="l"><b>${esc(m.home)}</b></td><td class="l">${esc(m.away)}</td>
+      <td class="l"><div class="probbar" title="Home ${pct(m.p_home)}, draw ${pct(m.p_draw)}, away ${pct(m.p_away)}">
+        <span style="width:${m.p_home*100}%;background:var(--home)"></span><span style="width:${m.p_draw*100}%;background:var(--draw)"></span><span style="width:${m.p_away*100}%;background:var(--away)"></span></div>
+        <div class="pl"><span>${pct(m.p_home)}</span><span>${pct(m.p_draw)}</span><span>${pct(m.p_away)}</span></div></td>
+      <td>${m.xg_home.toFixed(2)} – ${m.xg_away.toFixed(2)}</td><td>${esc(m.likely_score)}</td>
+      ${variant === "sentiment" ? `<td class="${d > 0.0005 ? "delta-pos" : d < -0.0005 ? "delta-neg" : ""}">${d >= 0 ? "+" : ""}${(d*100).toFixed(1)} pts</td>` : ""}</tr>`;
+    }).join("");
+}
+
+function renderTable() {
+  const rows = latest.tables[variant] || [];
+  const cell = v => `<td style="background:${shade(v)};color:${ink(v)}">${pct(v)}</td>`;
+  $("#table").innerHTML = `<tr><th class="l">#</th><th class="l">Team</th><th>Played</th><th>Points now</th><th>Expected pts</th><th>Likely range</th><th>Avg position</th><th>Title</th><th>Top 4</th><th>Relegated</th></tr>` +
+    rows.map(r => `<tr><td class="l">${r.pred_pos}</td><td class="l"><b>${esc(r.team)}</b></td><td>${r.played}</td><td>${r.current_pts}</td>
+      <td><b>${r.exp_pts.toFixed(1)}</b></td><td>${Math.round(r.pts_p10)}–${Math.round(r.pts_p90)}</td><td>${r.avg_pos.toFixed(1)}</td>
+      ${cell(r.p_title)}${cell(r.p_top4)}${cell(r.p_releg)}</tr>`).join("");
+}
+
+function renderChips() {
+  const teams = (latest.tables.base || []).map(r => r.team);
+  if (!picked.length) picked = teams.slice(0, 4);
+  $("#chips").innerHTML = teams.map(t => {
+    const i = picked.indexOf(t);
+    return `<button aria-pressed="${i >= 0}" data-team="${esc(t)}">${i >= 0 ? `<i style="background:var(${SERIES[i]})"></i>` : ""}${esc(t)}</button>`;
+  }).join("");
+  $("#chips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const t = b.dataset.team, i = picked.indexOf(t);
+    if (i >= 0) picked.splice(i, 1); else if (picked.length < 4) picked.push(t); else { picked.shift(); picked.push(t); }
+    renderChips(); renderTrend();
+  }));
+}
+
+function renderTrend() {
+  const svg = $("#trend svg"), tip = $("#trend .tip");
+  const h = history.filter(r => r.variant === variant);
+  const runs = [...new Set(h.map(r => r.run_at))].sort();
+  const W = svg.clientWidth || 900, H = 320, m = {l: 40, r: 110, t: 12, b: 28};
+  if (runs.length < 2) { svg.innerHTML = `<text x="${m.l}" y="40" fill="${cssVar("--text-secondary")}" font-size="13">The trend appears after the second run.</text>`; return; }
+  const teams = [...new Set(h.map(r => r.team))];
+  const ys = h.map(r => r.exp_pts), y0 = Math.floor(Math.min(...ys) / 10) * 10, y1 = Math.ceil(Math.max(...ys) / 10) * 10;
+  const X = i => m.l + (W - m.l - m.r) * i / (runs.length - 1), Y = v => m.t + (H - m.t - m.b) * (1 - (v - y0) / (y1 - y0));
+  const by = {}; h.forEach(r => (by[r.team] ||= {})[r.run_at] = r);
+  let g = "";
+  for (let v = y0; v <= y1; v += 10) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cssVar("--grid")}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${cssVar("--text-secondary")}">${v}</text>`;
+  const ticks = Math.min(runs.length, 6);
+  for (let k = 0; k < ticks; k++) { const i = Math.round(k * (runs.length - 1) / Math.max(1, ticks - 1)); g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${cssVar("--text-secondary")}">${runs[i].slice(5, 10)}</text>`; }
+  const path = t => runs.map((r, i) => by[t]?.[r] ? `${i && by[t][runs[i-1]] ? "L" : "M"}${X(i)},${Y(by[t][r].exp_pts)}` : "").join("");
+  teams.filter(t => !picked.includes(t)).forEach(t => g += `<path d="${path(t)}" fill="none" stroke="${cssVar("--muted-line")}" stroke-width="1"/>`);
+  const ends = [];
+  picked.forEach((t, k) => {
+    const col = cssVar(SERIES[k]);
+    g += `<path d="${path(t)}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    const last = by[t]?.[runs[runs.length - 1]]; if (last) ends.push({t, y: Y(last.exp_pts), col});
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i-1].y < 14) ends[i].y = ends[i-1].y + 14;
+  ends.forEach(e => g += `<text x="${W - m.r + 8}" y="${e.y + 4}" font-size="12" fill="${cssVar("--text-primary")}">${esc(e.t)}</text>`);
+  g += `<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="${cssVar("--text-secondary")}" stroke-dasharray="3 3" visibility="hidden"/><g class="dots"></g>`;
+  g += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" class="hit"/>`;
+  svg.innerHTML = g;
+  const hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh"), dots = svg.querySelector(".dots");
+  hit.addEventListener("mousemove", ev => {
+    const bx = svg.getBoundingClientRect(); const px = ev.clientX - bx.left;
+    const i = Math.max(0, Math.min(runs.length - 1, Math.round((px - m.l) / ((W - m.l - m.r) / (runs.length - 1)))));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+    const pts = picked.map((t, k) => ({t, r: by[t]?.[runs[i]], col: cssVar(SERIES[k])})).filter(p => p.r);
+    dots.innerHTML = pts.map(p => `<circle cx="${X(i)}" cy="${Y(p.r.exp_pts)}" r="4.5" fill="${p.col}" stroke="${cssVar("--surface-1")}" stroke-width="2"/>`).join("");
+    tip.innerHTML = `<b>${esc(runs[i].slice(0, 16).replace("T", " "))}</b><br>` + pts.sort((a, b) => b.r.exp_pts - a.r.exp_pts)
+      .map(p => `<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.col};margin-right:5px"></i>${esc(p.t)}: ${p.r.exp_pts.toFixed(1)} pts (#${p.r.pred_pos})`).join("<br>");
+    tip.style.display = "block"; tip.style.left = Math.min(px + 14, bx.width - 220) + "px"; tip.style.top = "10px";
+  });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); dots.innerHTML = ""; tip.style.display = "none"; });
+}
+
+function renderScore() {
+  const sc = latest.scorecard || [];
+  if (!sc.length) { $("#score").innerHTML = `<div class="empty">No predicted games have been played yet. This fills in after the first matchday following a run.</div>`; return; }
+  const get = v => sc.find(s => s.variant === v);
+  const b = get("base"), s = get("sentiment");
+  const tile = (k, v) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  let html = `<div class="tiles">${tile("Games graded", b?.n ?? 0)}${tile("Base accuracy", b ? pct(b.accuracy) : "–")}${tile("Sentiment accuracy", s ? pct(s.accuracy) : "–")}</div>`;
+  html += `<table style="margin-top:12px"><tr><th class="l">Variant</th><th>Games</th><th>Accuracy</th><th>Log loss</th><th>Brier</th><th>RPS</th></tr>` +
+    sc.map(r => `<tr><td class="l">${esc(r.variant)}</td><td>${r.n}</td><td>${pct(r.accuracy)}</td><td>${r.log_loss.toFixed(3)}</td><td>${r.brier.toFixed(3)}</td><td>${r.rps.toFixed(3)}</td></tr>`).join("") + "</table>";
+  if (b && s) {
+    const better = s.log_loss < b.log_loss;
+    html += `<p class="sub">${better ? "Sentiment is helping so far" : "Sentiment is not helping so far"} (log loss ${s.log_loss.toFixed(3)} vs ${b.log_loss.toFixed(3)} over ${s.n} games). Treat anything under ~100 games as noise.</p>`;
+  }
+  $("#score").innerHTML = html;
+}
+
+function renderSent() {
+  const s = latest.sentiment || [];
+  if (!s.length) { $("#sent").innerHTML = `<tr><td class="empty">Sentiment was off for this run.</td></tr>`; return; }
+  const max = Math.max(1, ...s.map(r => Math.abs(r.z)));
+  $("#sent").innerHTML = `<tr><th class="l">Team</th><th>Articles</th><th>Avg tone</th><th class="l" style="width:40%">z-score</th></tr>` +
+    s.map(r => {
+      const w = Math.abs(r.z) / max * 50;
+      const bar = `<div style="position:relative;height:12px"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--text-secondary)"></div>
+        <div style="position:absolute;top:1px;height:10px;${r.z >= 0 ? `left:50%;border-radius:0 4px 4px 0;background:var(--home)` : `right:50%;border-radius:4px 0 0 4px;background:var(--away)`};width:${w}%"></div></div>`;
+      return `<tr><td class="l">${esc(r.team)}</td><td>${r.n_articles}</td><td>${r.mean_compound.toFixed(2)}</td><td class="l" title="z = ${r.z.toFixed(2)}">${bar}</td></tr>`;
+    }).join("");
+}
+
+function render() {
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.variant === variant));
+  renderMatches(); renderTable(); renderChips(); renderTrend(); renderScore(); renderSent();
+}
+
+Promise.all([fetch("data/latest.json").then(r => r.json()), fetch("data/history.json").then(r => r.json()).catch(() => [])])
+  .then(([l, h]) => {
+    latest = l; history = h;
+    const m = l.meta;
+    $("#runinfo").textContent = `Last run ${m.run_at.replace("T", " ").slice(0, 16)} UTC · data up to ${m.as_of} · ${m.n_results} matches used`;
+    const sBtn = document.querySelector('[data-variant="sentiment"]');
+    if (!m.variants.includes("sentiment")) sBtn.disabled = true;
+    document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { if (!b.disabled) { variant = b.dataset.variant; render(); } }));
+    render();
+    window.addEventListener("resize", renderTrend);
+  })
+  .catch(e => { $("#runinfo").textContent = "No run yet. Run the 'Predict' workflow in the Actions tab."; console.error(e); });
+</script>
+</body>
+</html>
