@@ -1,0 +1,38 @@
+{
+  "run_id": "2026-12-20T2208Z",
+  "run_at": "2026-12-20T22:08:27+00:00",
+  "as_of": "2026-12-20",
+  "backfill": false,
+  "config": {
+    "data": {
+      "history_seasons": 3,
+      "sources": [
+        "football-data",
+        "openfootball"
+      ]
+    },
+    "model": {
+      "xi": 0.003,
+      "ridge": 0.05,
+      "max_goals": 10
+    },
+    "simulation": {
+      "n_sims": 10000,
+      "seed": 42
+    },
+    "sentiment": {
+      "enabled": true,
+      "weight": 0.05,
+      "horizon_days": 10,
+      "lookback_days": 7,
+      "max_articles_per_team": 30
+    }
+  },
+  "n_results": 1290,
+  "home_adv": 0.19090451226355656,
+  "rho": -0.10710059713183272,
+  "variants": [
+    "base",
+    "sentiment"
+  ]
+}
