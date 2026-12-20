@@ -91,3 +91,16 @@ def test_team_name_normalisation():
     assert data.normalise_team("Sunderland AFC") == "Sunderland"
     assert data.normalise_team("Nottingham Forest FC") == "Nott'm Forest"
     assert data.season_code(2026) == "2627"
+
+
+def test_bbc_rows_without_query_team_and_bom_header():
+    heads = pd.DataFrame([
+        {"query_team": None, "title": "Arsenal boost as captain returns", "summary": "",
+         "source": "bbc", "published": None, "link": None},
+        {"query_team": None, "title": "General football news", "summary": "", "source": "bbc",
+         "published": None, "link": None},
+    ])
+    scored = sentiment.score_headlines(heads, ["Arsenal", "Chelsea"])
+    assert list(scored["team"]) == ["Arsenal"]
+    raw = "\ufeffDiv,Date,HomeTeam,AwayTeam\nE0,26/12/2026,Arsenal,Chelsea\n".encode("utf-8")
+    assert "Div" in data._read_csv(raw).columns

@@ -79,6 +79,13 @@ def current_season_start(today: date | None = None) -> int:
     return today.year if today.month >= 6 else today.year - 1
 
 
+def _read_csv(raw: bytes) -> pd.DataFrame:
+    df = pd.read_csv(io.BytesIO(raw), encoding="latin-1")
+    # football-data files can start with a UTF-8 byte-order mark, which latin-1 shows as "ï»¿".
+    df.columns = [c.replace("\ufeff", "").replace("ï»¿", "").strip() for c in df.columns]
+    return df
+
+
 def _get(url: str) -> bytes:
     r = requests.get(url, timeout=TIMEOUT, headers={"User-Agent": "prem-predictor/1.0"})
     r.raise_for_status()
@@ -87,7 +94,7 @@ def _get(url: str) -> bytes:
 
 # ---------------------------------------------------------------- football-data
 def _parse_fd_results(raw: bytes, season: int) -> pd.DataFrame:
-    df = pd.read_csv(io.BytesIO(raw), encoding="latin-1")
+    df = _read_csv(raw)
     df = df.dropna(subset=["HomeTeam", "AwayTeam", "FTHG", "FTAG"])
     out = pd.DataFrame(
         {
@@ -114,7 +121,7 @@ def fetch_fd_season(season: int) -> pd.DataFrame:
 
 
 def fetch_fd_fixtures() -> pd.DataFrame:
-    df = pd.read_csv(io.BytesIO(_get(FD_FIXTURES_URL)), encoding="latin-1")
+    df = _read_csv(_get(FD_FIXTURES_URL))
     df = df[df["Div"] == "E0"]
     return pd.DataFrame(
         {
