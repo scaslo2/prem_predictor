@@ -57,6 +57,10 @@ class DixonColes:
         y = df["ag"].to_numpy()
         age = (as_of - df["date"]).dt.days.to_numpy().clip(min=0)
         w = np.exp(-self.xi * age)
+        # Optional: how much a side's scoring rate was changed by red cards in that game
+        # (1 = eleven v eleven throughout). See epl/cohesion.py.
+        eh = df["exp_h"].fillna(1.0).to_numpy(float) if "exp_h" in df else 1.0
+        ea = df["exp_a"].fillna(1.0).to_numpy(float) if "exp_a" in df else 1.0
 
         def unpack(p):
             att = p[:n] - p[:n].mean()          # identifiability: mean attack = 0
@@ -65,8 +69,8 @@ class DixonColes:
 
         def nll(p):
             att, dfn, home, rho = unpack(p)
-            lh = np.exp(home + att[h] + dfn[a])
-            la = np.exp(att[a] + dfn[h])
+            lh = np.exp(home + att[h] + dfn[a]) * eh
+            la = np.exp(att[a] + dfn[h]) * ea
             tau = np.clip(_tau(x, y, lh, la, rho), 1e-10, None)
             ll = (np.log(tau) + x * np.log(lh) - lh + y * np.log(la) - la)
             return -(w * ll).sum() + self.ridge * (np.sum(att ** 2) + np.sum(dfn ** 2))

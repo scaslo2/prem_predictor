@@ -54,7 +54,7 @@ jobs:
         run: |
           git config user.name "prediction-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predictions data/styles docs/data
+          git add data/predictions data/styles data/cohesion docs/data
           git commit -m "Prediction run $(date -u +%Y-%m-%dT%H%MZ)" || echo "nothing to commit"
           git pull --rebase
           git push

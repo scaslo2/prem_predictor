@@ -254,8 +254,8 @@ const $ = s => document.querySelector(s);
 const pct = v => v == null ? "–" : (v * 100).toFixed(v >= 0.995 || v < 0.005 ? 0 : 0) + "%";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let latest, history, variant = "base", picked = [];
-const LABELS = {"base": "Base", "sentiment": "+ News mood", "xg": "+ xG", "availability": "+ Injuries", "xg+availability": "xG + injuries", "styles": "+ Style matchups"};
-const SHORT = {"base": "Base", "sentiment": "News", "xg": "xG", "availability": "Injuries", "xg+availability": "xG+Inj.", "styles": "Styles"};
+const LABELS = {"base": "Base", "sentiment": "+ News mood", "xg": "+ xG", "availability": "+ Injuries", "xg+availability": "xG + injuries", "styles": "+ Style matchups", "cohesion": "xG + cohesion"};
+const SHORT = {"base": "Base", "sentiment": "News", "xg": "xG", "availability": "Injuries", "xg+availability": "xG+Inj.", "styles": "Styles", "cohesion": "Cohesion"};
 const vhead = (v, cls) => `<th class="${cls || ""}" title="${esc(LABELS[v] || v)}: ${esc(VERSION_NOTES[v] || "")}">${esc(SHORT[v] || v)}</th>`;
 const SERIES = ["--s1", "--s2", "--s3", "--s4"];
 
@@ -276,6 +276,7 @@ const VERSION_NOTES = {
   "availability": "Base, adjusted for injured or suspended key players in the next 10 days.",
   "xg+availability": "The xG and injuries adjustments together.",
   "styles": "Base plus style and formation matchup effects, at half strength.",
+  "cohesion": "xG ratings that allow for red cards, nudged toward the more settled team.",
 };
 const METRICS = {
   exp_pts: {label: "Expected pts", fmt: v => v.toFixed(1), diff: 1, scale: 1},
