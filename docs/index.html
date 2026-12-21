@@ -48,14 +48,17 @@ h2 { font-size: 14px; margin: 0 0 6px; }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
 .cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
 .cardhead h2 { margin: 0; }
-.cols { display: grid; gap: 12px; align-items: start; }
-.cols.main-side { grid-template-columns: minmax(0, 1fr) 360px; }
+.cols { display: grid; gap: 12px; align-items: stretch; }
 .cols.two-one { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.cols.three { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 1.5fr); }
+.cols.three { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.5fr); }
 .cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cols.styles { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.cols.styles { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+#profiles th, #profiles td { padding: 3px 5px; }
 .stack { display: grid; gap: 12px; }
-@media (max-width: 1200px) { .cols.main-side, .cols.two-one, .cols.three { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .cols.two-one, .cols.three, .cols.styles, .cols.two { grid-template-columns: 1fr; } }
+.tw { overflow-x: auto; }
+.vkey { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+.vkey b { color: var(--text-primary); font-weight: 600; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 3px 7px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
@@ -64,7 +67,8 @@ th.grp { text-align: center; border-bottom: 1px solid var(--border); padding-bot
 td.sep, th.sep { border-left: 1px solid var(--border); }
 td.alt { color: var(--text-secondary); }
 td.up { color: var(--pos); font-weight: 600; } td.dn { color: var(--neg); font-weight: 600; }
-.standings td { height: 27px; }
+.standings td { height: 25px; }
+.standings .tag span { font-size: 10.5px; }
 .standings tr:hover td { box-shadow: inset 0 -1px 0 var(--text-secondary); }
 th:first-child, td:first-child, td.l, th.l { text-align: left; }
 .probbar { display: flex; height: 12px; width: 100%; min-width: 120px; gap: 2px; }
@@ -85,17 +89,18 @@ th:first-child, td:first-child, td.l, th.l { text-align: left; }
 .chips button[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
 .chips button i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 #trend { position: relative; }
-#trend svg { width: 100%; height: 440px; display: block; }
-.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+#trend svg { width: 100%; height: max(260px, calc(100vh - 330px)); display: block; }
+.tip { position: absolute; z-index: 10; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
   padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .tag { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
 .tag span { font-size: 11px; font-weight: 500; border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; color: var(--text-secondary); background: var(--surface-0); }
-.tag span.sh { font-variant-numeric: tabular-nums; border-style: dashed; }
-.hm td.c { text-align: center; min-width: 50px; padding: 2px 4px; cursor: default; }
+.tag span.sh { font-variant-numeric: normal; border-style: dashed; }
+.hm td.c { text-align: center; min-width: 46px; padding: 2px 3px; font-size: 12px; cursor: default; }
 .hm td.c small { display: block; font-size: 10px; opacity: .75; }
 .hm th.c { text-align: center; }
-.guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.guide { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 1100px) { .guide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .guide .g { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; }
 .guide .g h3 { font-size: 14px; margin: 0 0 4px; }
 .guide .g p { margin: 3px 0; font-size: 12px; }
@@ -103,7 +108,7 @@ th:first-child, td:first-child, td.l, th.l { text-align: left; }
 .pitch { width: 100%; max-width: 110px; height: auto; display: block; margin: 6px 0; }
 .terms { columns: 3 300px; column-gap: 24px; font-size: 13px; }
 .terms p { break-inside: avoid; margin: 0 0 8px; }
-.note { font-size: 13px; padding: 10px 12px; border-left: 3px solid var(--border); background: var(--surface-0); border-radius: 0 8px 8px 0; margin: 10px 0; }
+.note { font-size: 12px; padding: 10px 12px; border-left: 3px solid var(--border); background: var(--surface-0); border-radius: 0 8px 8px 0; margin: 10px 0; }
 footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
 </style>
 </head>
@@ -125,32 +130,20 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
   </nav>
 
   <section class="panel" data-panel="standings">
-    <div class="cols main-side">
-      <div class="card">
-        <div class="cardhead">
-          <h2>Predicted final table</h2>
-          <span class="sub">10,000 simulations of every remaining game. Main columns use the base model.</span>
-          <div style="display:flex;gap:8px;align-items:center"><span class="sub">Compare versions on</span><div class="seg" role="group" aria-label="Compare metric" id="cmpmetric"></div></div>
-        </div>
-        <table id="table" class="standings"></table>
+    <div class="card">
+      <div class="cardhead">
+        <div><h2 style="display:inline;margin-right:10px">Predicted final table</h2><span class="sub">10,000 simulations of every remaining game. Main columns use the base model.</span></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="sub">Compare versions on</span><div class="seg" role="group" aria-label="Compare metric" id="cmpmetric"></div></div>
       </div>
-      <div class="stack">
-        <div class="card">
-          <h2>Next games</h2>
-          <div id="minigames"></div>
-        </div>
-        <div class="card">
-          <h2>About the versions</h2>
-          <div class="sub" id="verlegend"></div>
-        </div>
-      </div>
+      <div class="tw"><table id="table" class="standings"></table></div>
+      <div class="vkey" id="verlegend"></div>
     </div>
   </section>
 
   <section class="panel" data-panel="games" hidden>
     <div class="card">
       <div class="cardhead"><h2>Upcoming games</h2><span class="sub">Bar and score use the base model. The right-hand columns show each version's home-win chance; green or red means it moved by 2 points or more vs base.</span></div>
-      <table id="matches"></table>
+      <div class="tw"><table id="matches"></table></div>
     </div>
   </section>
 
@@ -175,29 +168,35 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
       <div class="card">
         <h2>News sentiment this run</h2>
         <div class="sub" style="margin-bottom:6px">z-score vs the league. Shrunk toward 0 when a team has few articles.</div>
-        <table id="sent"></table>
+        <div class="tw"><table id="sent"></table></div>
       </div>
       <div class="card">
         <h2>Lucky or unlucky? Goals vs xG</h2>
         <div class="sub" style="margin-bottom:6px">xG from shots on target. Positive = results better than chances deserve (likely to cool off). The xG version corrects for this.</div>
-        <table id="luck"></table>
+        <div class="tw"><table id="luck"></table></div>
       </div>
       <div class="card">
         <h2>Who's missing</h2>
         <div class="sub" style="margin-bottom:6px">Injuries, suspensions and doubts from Fantasy Premier League, weighted by player importance. Used by the injuries version for games in the next 10 days.</div>
-        <table id="avail"></table>
+        <div class="tw"><table id="avail"></table></div>
       </div>
     </div>
   </section>
 
   <section class="panel" data-panel="players" hidden>
-    <div class="card">
-      <div class="cardhead"><h2>Key players</h2>
-        <select id="teampick" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);font:inherit"></select>
+    <div class="cols two-one">
+      <div class="card">
+        <div class="cardhead"><h2>Key players</h2>
+          <select id="teampick" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);font:inherit"></select>
+        </div>
+        <div class="sub" style="margin-bottom:6px">Importance blends share of the team's xG + xA, minutes, position and how often the player is in the news. Tone is the average mood of headlines naming him.</div>
+        <div class="tw"><table id="players"></table></div>
       </div>
-      <div class="sub" style="margin-bottom:6px">Importance blends share of the team's xG + xA, minutes, position and how often the player is in the news. Tone is the average mood of headlines naming him.</div>
-      <table id="players"></table>
-      <div id="mgr" class="sub" style="margin-top:8px"></div>
+      <div class="card">
+        <h2>Manager change headlines</h2>
+        <div class="sub" style="margin-bottom:6px">Recent headlines that mention a sacking or appointment, tagged with the clubs they mention.</div>
+        <div id="mgr" style="max-height:calc(100vh - 230px);overflow-y:auto"></div>
+      </div>
     </div>
   </section>
 
@@ -206,18 +205,17 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
       <div class="card" id="stylecard">
         <h2>Team styles and shapes</h2>
         <div class="sub" style="margin-bottom:6px">From each team's last 19 league games. The tag is the style its numbers stand out for most vs the league; the shape is the formation it started in most often.</div>
-        <table id="profiles"></table>
+        <div class="tw"><table id="profiles"></table></div>
       </div>
       <div class="card">
         <h2>Do some styles and shapes beat others?</h2>
         <div class="sub">Points per game above or below what team strength alone predicted, for the row team against the column team.</div>
         <div id="mverdict"></div>
-        <div class="legend" style="margin-top:6px"><span><i style="background:var(--div-a)"></i>Did better than expected</span><span><i style="background:var(--div-b)"></i>Did worse than expected</span><span>Faded = within normal luck</span><span>Blank = fewer than 30 games</span></div>
+        <div class="legend" style="margin-top:6px"><span><i style="background:var(--div-a)"></i>Better than expected</span><span><i style="background:var(--div-b)"></i>Worse</span><span>Faded = normal luck</span><span>Blank = under 30 games</span></div>
         <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
           <div><h2 style="font-size:13px">Style vs style</h2><div id="hmstyle" style="position:relative"></div></div>
           <div><h2 style="font-size:13px">Shape vs shape</h2><div id="hmshape" style="position:relative"></div></div>
         </div>
-        <div class="tip" id="hmtip"></div>
       </div>
     </div>
   </section>
@@ -246,6 +244,7 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
     </div>
   </div>
   </section>
+  <div class="tip" id="hmtip" style="position:fixed"></div>
   <footer>Model: Dixon-Coles team ratings with time decay. Data: football-data.co.uk / openfootball; formations and team stats from ESPN match summaries. Every run is logged in <code>data/predictions/</code>.</footer>
 </div>
 </div>
@@ -256,6 +255,8 @@ const pct = v => v == null ? "–" : (v * 100).toFixed(v >= 0.995 || v < 0.005 ?
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let latest, history, variant = "base", picked = [];
 const LABELS = {"base": "Base", "sentiment": "+ News mood", "xg": "+ xG", "availability": "+ Injuries", "xg+availability": "xG + injuries", "styles": "+ Style matchups"};
+const SHORT = {"base": "Base", "sentiment": "News", "xg": "xG", "availability": "Injuries", "xg+availability": "xG+Inj.", "styles": "Styles"};
+const vhead = (v, cls) => `<th class="${cls || ""}" title="${esc(LABELS[v] || v)}: ${esc(VERSION_NOTES[v] || "")}">${esc(SHORT[v] || v)}</th>`;
 const SERIES = ["--s1", "--s2", "--s3", "--s4"];
 
 function cssVar(n) { return getComputedStyle($(".viz-root")).getPropertyValue(n).trim(); }
@@ -292,7 +293,7 @@ function renderMatches() {
   const idx = Object.fromEntries(vs.map(v => [v, Object.fromEntries((latest.matches[v] || []).map(m => [m.home + "|" + m.away, m]))]));
   $("#matches").innerHTML = `<tr><th colspan="6"></th><th colspan="${vs.length}" class="grp sep">Home-win chance by version</th></tr>
     <tr><th class="l">Date</th><th class="l">Home</th><th class="l">Away</th><th class="l" style="width:30%">Win / draw / win</th><th>xG</th><th>Likely</th>
-    ${vs.map((v, i) => `<th class="${i ? "" : "sep"}">${esc(LABELS[v] || v)}</th>`).join("")}</tr>` +
+    ${vs.map((v, i) => vhead(v, i ? "" : "sep")).join("")}</tr>` +
     rows.map(m => {
       const k = m.home + "|" + m.away;
       return `<tr><td class="l">${esc(m.date)}</td><td class="l"><b>${esc(m.home)}</b>${tag(m.home)}</td><td class="l">${esc(m.away)}${tag(m.away)}</td>
@@ -305,18 +306,9 @@ function renderMatches() {
     }).join("");
 }
 
-function renderMiniGames() {
-  const rows = latest.matches.base || [];
-  if (!rows.length) { $("#minigames").innerHTML = `<div class="empty">No fixtures in the next two weeks.</div>`; return; }
-  $("#minigames").innerHTML = `<table>` + rows.map(m => `<tr><td class="l" style="padding:5px 4px"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(m.home)}</b> v ${esc(m.away)}</span><span class="sub">${esc(m.date.slice(5))} · ${esc(m.likely_score)}</span></div>
-    <div class="probbar" style="margin-top:3px" title="Home ${pct(m.p_home)}, draw ${pct(m.p_draw)}, away ${pct(m.p_away)}"><span style="width:${m.p_home*100}%;background:var(--home)"></span><span style="width:${m.p_draw*100}%;background:var(--draw)"></span><span style="width:${m.p_away*100}%;background:var(--away)"></span></div>
-    <div class="pl"><span>${pct(m.p_home)}</span><span>${pct(m.p_draw)}</span><span>${pct(m.p_away)}</span></div></td></tr>`).join("") +
-    `</table><div style="margin-top:6px"><a href="#games" class="sub" data-goto="games">All versions in the Games tab →</a></div>`;
-}
-
 function renderVerLegend() {
-  $("#verlegend").innerHTML = latest.meta.variants.map(v => `<p style="margin:0 0 5px"><b style="color:var(--text-primary)">${esc(LABELS[v] || v)}</b>: ${esc(VERSION_NOTES[v] || "")}</p>`).join("") +
-    `<p style="margin:6px 0 0">In the comparison columns, green or red means a version differs from base by at least ${cmpMetric === "exp_pts" ? "1 point" : "2 percentage points"}. Hover a cell for the exact difference.</p>`;
+  $("#verlegend").innerHTML = latest.meta.variants.filter(v => v !== "base").map(v => `<span><b>${esc(SHORT[v] || v)}</b> ${esc(VERSION_NOTES[v] || "")}</span>`).join("") +
+    `<span>Green or red: differs from base by at least ${cmpMetric === "exp_pts" ? "1 point" : "2 percentage points"}. Hover any cell for the exact difference.</span>`;
 }
 
 function renderTable() {
@@ -326,15 +318,14 @@ function renderTable() {
   $("#cmpmetric").innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-m="${k}" aria-pressed="${k === cmpMetric}">${m.label}</button>`).join("");
   $("#cmpmetric").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { cmpMetric = b.dataset.m; renderTable(); renderVerLegend(); }));
   const cell = v => `<td style="background:${shade(v)};color:${ink(v)}">${pct(v)}</td>`;
-  $("#table").innerHTML = `<tr><th colspan="6"></th><th colspan="6" class="grp sep">Base model</th><th colspan="${vs.length}" class="grp sep">${M.label} by version</th></tr>
-    <tr><th class="l">#</th><th class="l">Team</th><th class="l">Style</th><th class="l">Shape</th><th>Pld</th><th>Pts</th>
+  $("#table").innerHTML = `<tr><th colspan="5"></th><th colspan="6" class="grp sep">Base model</th><th colspan="${vs.length}" class="grp sep">${M.label} by version</th></tr>
+    <tr><th class="l">#</th><th class="l">Team</th><th class="l">Style and shape</th><th>Pld</th><th>Pts</th>
     <th class="sep">Exp pts</th><th>Range</th><th>Avg pos</th><th>Title</th><th>Top 4</th><th>Releg.</th>
-    ${vs.map((v, i) => `<th class="${i ? "" : "sep"}">${esc(LABELS[v] || v)}</th>`).join("")}</tr>` +
+    ${vs.map((v, i) => vhead(v, i ? "" : "sep")).join("")}</tr>` +
     rows.map(r => {
       const p = profiles[r.team];
       return `<tr><td class="l">${r.pred_pos}</td><td class="l"><b>${esc(r.team)}</b></td>
-      <td class="l">${p ? `<span class="tag" style="margin:0"><span>${esc(p.style)}</span></span>` : "–"}</td>
-      <td class="l">${p ? `<span class="tag" style="margin:0" title="Starts in ${esc(p.shape)} most (${Math.round(p.shape_share*100)}% of last ${p.games})"><span class="sh">${esc(p.shape)}</span></span>` : "–"}</td>
+      <td class="l">${p ? `<span class="tag" style="margin:0" title="${esc(p.style)} style; starts in ${esc(p.shape)} most (${Math.round(p.shape_share*100)}% of last ${p.games})"><span>${esc(p.style)}</span><span class="sh">${esc(p.shape)}</span></span>` : "–"}</td>
       <td>${r.played}</td><td>${r.current_pts}</td>
       <td class="sep"><b>${r.exp_pts.toFixed(1)}</b></td><td class="alt">${Math.round(r.pts_p10)}–${Math.round(r.pts_p90)}</td><td>${r.avg_pos.toFixed(1)}</td>
       ${cell(r.p_title)}${cell(r.p_top4)}${cell(r.p_releg)}
@@ -359,11 +350,15 @@ function renderChips() {
   }));
 }
 
+function fmtRun(r, runs) { // add the time when several runs share a day
+  const day = r.slice(5, 10), sameDay = runs.filter(x => x.slice(5, 10) === day).length > 1;
+  return sameDay ? `${day} ${r.slice(11, 16)}` : day;
+}
 function renderTrend() {
   const svg = $("#trend svg"), tip = $("#trend .tip");
   const h = history.filter(r => r.variant === variant);
   const runs = [...new Set(h.map(r => r.run_at))].sort();
-  const W = svg.clientWidth || 900, H = 440, m = {l: 40, r: 110, t: 12, b: 28};
+  const W = svg.clientWidth || 900, H = svg.clientHeight || 400, m = {l: 40, r: 110, t: 12, b: 28};
   if (runs.length < 2) { svg.innerHTML = `<text x="${m.l}" y="40" fill="${cssVar("--text-secondary")}" font-size="13">The trend appears after the second run.</text>`; return; }
   const teams = [...new Set(h.map(r => r.team))];
   const ys = h.map(r => r.exp_pts), y0 = Math.floor(Math.min(...ys) / 10) * 10, y1 = Math.ceil(Math.max(...ys) / 10) * 10;
@@ -372,7 +367,7 @@ function renderTrend() {
   let g = "";
   for (let v = y0; v <= y1; v += 10) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cssVar("--grid")}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${cssVar("--text-secondary")}">${v}</text>`;
   const ticks = Math.min(runs.length, 6);
-  for (let k = 0; k < ticks; k++) { const i = Math.round(k * (runs.length - 1) / Math.max(1, ticks - 1)); g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${cssVar("--text-secondary")}">${runs[i].slice(5, 10)}</text>`; }
+  for (const i of new Set([...Array(ticks).keys()].map(k => Math.round(k * (runs.length - 1) / Math.max(1, ticks - 1))))) { g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${cssVar("--text-secondary")}">${fmtRun(runs[i], runs)}</text>`; }
   const path = t => runs.map((r, i) => by[t]?.[r] ? `${i && by[t][runs[i-1]] ? "L" : "M"}${X(i)},${Y(by[t][r].exp_pts)}` : "").join("");
   teams.filter(t => !picked.includes(t)).forEach(t => g += `<path d="${path(t)}" fill="none" stroke="${cssVar("--muted-line")}" stroke-width="1"/>`);
   const ends = [];
@@ -434,7 +429,7 @@ function renderSent() {
 function renderLuck() {
   const l = latest.luck || [];
   if (!l.length) { $("#luck").innerHTML = `<tr><td class="empty">No shot data this run.</td></tr>`; return; }
-  $("#luck").innerHTML = `<tr><th class="l">Team</th><th>Goals for</th><th>xG for</th><th>Goals against</th><th>xG against</th><th>Luck</th></tr>` +
+  $("#luck").innerHTML = `<tr><th class="l">Team</th><th title="Goals for">GF</th><th title="xG for">xGF</th><th title="Goals against">GA</th><th title="xG against">xGA</th><th title="(GF − xGF) + (xGA − GA)">Luck</th></tr>` +
     l.map(r => `<tr><td class="l">${esc(r.team)}</td><td>${r.gf}</td><td>${r.xgf.toFixed(1)}</td><td>${r.ga}</td><td>${r.xga.toFixed(1)}</td>
       <td class="${r.luck > 2 ? "delta-neg" : r.luck < -2 ? "delta-pos" : ""}">${r.luck > 0 ? "+" : ""}${r.luck.toFixed(1)}</td></tr>`).join("");
 }
@@ -464,7 +459,9 @@ function renderPlayers() {
       <td class="${r.news_tone > 0.15 ? "delta-pos" : r.news_tone < -0.15 ? "delta-neg" : ""}">${r.news_tone == null ? "–" : r.news_tone.toFixed(2)}</td>
       <td class="${r.prob_out > 0 ? "delta-neg" : ""}">${r.prob_out > 0 ? pct(r.prob_out) : "–"}</td><td class="l" style="white-space:normal">${esc(r.news || "")}</td></tr>`).join("");
   const mg = latest.manager_changes || [];
-  $("#mgr").textContent = mg.length ? "Manager change headlines: " + mg.map(m => `${m.team}: "${m.headline}"`).join(" · ") : "";
+  const byHead = {}; // one line per headline, tagged with every club it was matched to
+  mg.forEach(m => { const t = (byHead[m.headline] ||= []); if (!t.includes(m.team)) t.push(m.team); });
+  $("#mgr").innerHTML = mg.length ? `<table>${Object.entries(byHead).map(([h, ts]) => `<tr><td class="l" style="white-space:normal;padding:5px 4px;font-size:12px">${esc(h)}<div class="tag" style="margin:2px 0 0;display:flex">${ts.map(t => `<span>${esc(t)}</span>`).join("")}</div></td></tr>`).join("")}</table>` : `<div class="empty">No manager news this run.</div>`;
 }
 
 
@@ -495,11 +492,10 @@ function renderProfiles() {
   const s = latest.styles;
   if (!s) { $("#profiles").innerHTML = `<tr><td class="empty">Styles were off for this run.</td></tr>`; return; }
   const rows = [...s.profiles].sort((a, b) => a.style.localeCompare(b.style) || a.team.localeCompare(b.team));
-  $("#profiles").innerHTML = `<tr><th class="l">Team</th><th class="l">Style</th><th class="l">Usual shape</th><th class="l">Shapes used</th><th>Poss.</th><th>Pass acc.</th><th>Long</th><th title="Opponent passes allowed per tackle, interception or foul. Lower = more pressing.">PPDA*</th><th>Crosses/g</th><th>Shots/g</th></tr>` +
-    rows.map(p => `<tr><td class="l"><b>${esc(p.team)}</b></td><td class="l">${esc(p.style)}</td><td class="l">${esc(p.shape)} <span class="sub">(${Math.round(p.shape_share*100)}%)</span></td>
-      <td class="l sub" title="${esc(p.shapes)}"><div style="max-width:130px;overflow:hidden;text-overflow:ellipsis;font-size:11px">${esc(p.shapes)}</div></td><td>${p.possession.toFixed(0)}%</td><td>${(p.pass_acc*100).toFixed(0)}%</td><td>${(p.long_share*100).toFixed(0)}%</td>
+  $("#profiles").innerHTML = `<tr><th class="l">Team</th><th class="l">Style</th><th class="l">Usual shape</th><th title="Possession">Poss.</th><th title="Pass accuracy">Pass%</th><th title="Share of long balls">Long</th><th title="Opponent passes allowed per tackle, interception or foul. Lower = more pressing.">PPDA*</th><th title="Crosses per game">Cross/g</th><th title="Shots per game">Shot/g</th></tr>` +
+    rows.map(p => `<tr><td class="l"><b>${esc(p.team)}</b></td><td class="l">${esc(p.style)}</td><td class="l" title="Shapes used: ${esc(p.shapes)}">${esc(p.shape)} <span class="sub">${Math.round(p.shape_share*100)}%</span></td><td>${p.possession.toFixed(0)}%</td><td>${(p.pass_acc*100).toFixed(0)}%</td><td>${(p.long_share*100).toFixed(0)}%</td>
       <td>${p.ppda.toFixed(1)}</td><td>${p.crosses.toFixed(1)}</td><td>${p.shots.toFixed(1)}</td></tr>`).join("") +
-    `<tr><td colspan="10" class="l sub" style="white-space:normal">*PPDA here is a rough version: opponent passes anywhere on the pitch per tackle, interception or foul.</td></tr>`;
+    `<tr><td colspan="9" class="l sub" style="white-space:normal">*PPDA here is a rough version: opponent passes anywhere on the pitch per tackle, interception or foul.</td></tr>`;
 }
 function mix(a, b, t) {
   const p = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -528,9 +524,9 @@ function heatmap(el, cells) {
   el.innerHTML = h + "</table>";
   el.querySelectorAll("td[data-k]").forEach(td => {
     td.addEventListener("mousemove", ev => {
-      const x = by[td.dataset.k], card = el.closest(".card").getBoundingClientRect();
+      const x = by[td.dataset.k];
       tip.innerHTML = `<b>${esc(x.for)} vs ${esc(x.against)}</b><br>${x.games} team-games<br>Points/game ${x.pts.toFixed(2)} vs ${x.exp_pts.toFixed(2)} expected<br>Goals ${x.goals} vs ${x.xg_base.toFixed(1)} expected<br>${Math.abs(x.pts_edge) > 2 * x.noise ? "Bigger than normal luck (over 2× noise)" : "Within normal luck (noise ±" + x.noise.toFixed(2) + ")"}`;
-      tip.style.display = "block"; tip.style.left = Math.min(ev.clientX - card.left + 14, card.width - 240) + "px"; tip.style.top = (ev.clientY - card.top + 14) + "px";
+      tip.style.display = "block"; tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 260) + "px"; tip.style.top = Math.min(ev.clientY + 14, window.innerHeight - 120) + "px";
     });
     td.addEventListener("mouseleave", () => tip.style.display = "none");
   });
@@ -549,7 +545,7 @@ function pitchSVG(shape) {
   let g = `<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="6" fill="none" stroke="${cssVar("--border")}" stroke-width="2"/><line x1="1" y1="${H/2}" x2="${W-1}" y2="${H/2}" stroke="${cssVar("--border")}"/><rect x="${W/2-30}" y="${H-22}" width="60" height="21" fill="none" stroke="${cssVar("--border")}"/>`;
   const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${cssVar("--s1")}" stroke="${cssVar("--surface-1")}" stroke-width="2"/>`;
   g += dot(W/2, H - 9);
-  lines.forEach((n, i) => { const y = H - 9 - (i + 1) * (H - 20) / rows; for (let k = 0; k < n; k++) g += dot(W * (k + 1) / (n + 1), y); });
+  lines.forEach((n, i) => { const y = H - 9 - (i + 1) * (H - 9 - 12) / lines.length; for (let k = 0; k < n; k++) g += dot(W * (k + 1) / (n + 1), y); });
   return `<svg class="pitch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(shape)} formation">${g}</svg>`;
 }
 function renderGuide() {
@@ -566,7 +562,7 @@ function render() { // version switch only drives the trend chart now
   renderChips(); renderTrend();
 }
 function renderAll() {
-  renderTable(); renderMiniGames(); renderVerLegend(); renderMatches(); renderScore(); renderSent(); renderLuck(); renderAvail(); renderPlayers();
+  renderTable(); renderVerLegend(); renderMatches(); renderScore(); renderSent(); renderLuck(); renderAvail(); renderPlayers();
   renderProfiles(); renderMatchups(); renderGuide(); render();
 }
 const TABS = [...document.querySelectorAll("#tabs button")].map(b => b.dataset.tab);
