@@ -168,3 +168,38 @@ def test_manager_change_detection():
                                     "Arsenal win again"]})
     mg = players.manager_changes(heads, ["Chelsea", "Fulham", "Arsenal"])
     assert set(mg["team"]) == {"Chelsea", "Fulham"}
+
+
+def test_headlines_credit_the_right_player():
+    import re
+    from epl import players
+    from epl.sentiment import team_terms
+
+    def named(title, web, full, team):
+        club = re.compile("|".join(re.escape(t) for t in team_terms(team)), re.I)
+        return players._names_player(title, web, full, club)
+
+    # Same name, different person
+    assert not named("David Moyes: 500 Everton league games", "David", "Jonathan David", "Brighton")
+    assert not named("Brighton face David Moyes test", "David", "Jonathan David", "Brighton")
+    assert not named("Fulham denied as Kevin Danso scores", "Kevin", "Kevin Santos", "Fulham")
+    assert not named("Thomas-Asante fires Coventry clear", "Thomas", "Bobby Thomas", "Coventry")
+    assert not named("Tottenham sign Andy Robertson", "Robertson", "Sam Robertson", "Tottenham")
+    # Club isn't mentioned
+    assert not named("Barnes tears Brentford apart", "Barnes", "Harvey Barnes", "Newcastle")
+    # Really him
+    assert named("Highlights: Barnes inspires Newcastle to big win", "Barnes", "Harvey Barnes", "Newcastle")
+    assert named("Harvey Barnes Stars For Newcastle", "Barnes", "Harvey Barnes", "Newcastle")
+    assert named("Aston Villa's Alysson sinks Chelsea", "Alysson", "Alysson Edward", "Aston Villa")
+    assert named("Will Haaland start for Man City?", "Haaland", "Erling Haaland", "Man City")
+
+
+def test_one_headline_cannot_outrank_stats():
+    from epl import players
+    base = {"team": "Arsenal", "position": "MID", "status": "a", "chance_next": None, "minutes": 900}
+    p = pd.DataFrame([{**base, "player": "Creator", "full_name": "A Creator", "xgi": 6.0},
+                      {**base, "player": "Squaddie", "full_name": "B Squaddie", "xgi": 2.0}])
+    heads = pd.DataFrame({"title": ["Arsenal get Squaddie goal review"]})
+    imp = players.player_importance(p, heads).set_index("player")
+    assert imp.loc["Squaddie", "mentions"] == 1
+    assert imp.loc["Creator", "importance"] > imp.loc["Squaddie", "importance"]
