@@ -43,6 +43,7 @@ jobs:
 
       - name: Run model
         run: |
+          set -o pipefail   # so a crash fails the run instead of being hidden by tee
           ARGS="--days ${{ inputs.days || 14 }}"
           if [ "${{ inputs.sentiment }}" = "false" ]; then ARGS="$ARGS --no-sentiment"; fi
           python -m epl run $ARGS | tee run_output.txt
