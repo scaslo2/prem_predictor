@@ -47,7 +47,7 @@ availability:
   attack_weight: 0.5
   # Same idea for defenders and keepers: raises the opponent's xG.
   defence_weight: 0.3
-  # How much headline mentions add to a player's importance (0 = stats only).
+  # The most that headline mentions can scale up a player's importance: 0.2 = up to 20% (0 = stats only).
   media_weight: 0.2
   # Manager changes spotted in headlines are logged. Set e.g. 0.03 to test a "new manager bounce".
   manager_change_effect: 0.0

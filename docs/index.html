@@ -54,6 +54,7 @@ h2 { font-size: 14px; margin: 0 0 6px; }
 .cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cols.styles { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 #profiles th, #profiles td { padding: 3px 5px; }
+#score th, #score td { padding: 3px 4px; }
 .stack { display: grid; gap: 12px; }
 @media (max-width: 1100px) { .cols.two-one, .cols.three, .cols.styles, .cols.two { grid-template-columns: 1fr; } }
 .tw { overflow-x: auto; }
@@ -189,7 +190,7 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
         <div class="cardhead"><h2>Key players</h2>
           <select id="teampick" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);font:inherit"></select>
         </div>
-        <div class="sub" style="margin-bottom:6px">Importance blends share of the team's xG + xA, minutes, position and how often the player is in the news. Tone is the average mood of headlines naming him.</div>
+        <div class="sub" style="margin-bottom:6px">Importance blends share of the team's xG + xA, minutes and position, plus up to 20% extra for being in the news. Tone is the average mood of headlines naming him.</div>
         <div class="tw"><table id="players"></table></div>
       </div>
       <div class="card">
@@ -403,8 +404,8 @@ function renderScore() {
   const b = get("base");
   const tile = (k, v) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   let html = `<div class="tiles">${tile("Games graded", b?.n ?? 0)}${tile("Base accuracy", b ? pct(b.accuracy) : "–")}</div>`;
-  html += `<table style="margin-top:12px"><tr><th class="l">Version</th><th>Games</th><th>Accuracy</th><th>Log loss</th><th>Brier</th><th>RPS</th></tr>` +
-    sc.map(r => `<tr><td class="l">${esc(LABELS[r.variant] || r.variant)}</td><td>${r.n}</td><td>${pct(r.accuracy)}</td><td>${r.log_loss.toFixed(3)}</td><td>${r.brier.toFixed(3)}</td><td>${r.rps.toFixed(3)}</td></tr>`).join("") + "</table>";
+  html += `<div class="tw"><table style="margin-top:12px"><tr><th class="l">Version</th><th>Games</th><th>Accuracy</th><th>Log loss</th><th>Brier</th><th>RPS</th></tr>` +
+    sc.filter(r => !r.variant.startsWith("base (")).map(r => `<tr><td class="l">${esc(LABELS[r.variant] || r.variant)}</td><td>${r.n}</td><td>${pct(r.accuracy)}</td><td>${r.log_loss.toFixed(3)}</td><td>${r.brier.toFixed(3)}</td><td>${r.rps.toFixed(3)}</td></tr>`).join("") + "</table></div>";
   const verdicts = sc.filter(r => r.variant !== "base" && !r.variant.startsWith("base (")).map(r => {
     const same = get(`base (same games as ${r.variant})`); if (!same) return "";
     const better = r.log_loss < same.log_loss;

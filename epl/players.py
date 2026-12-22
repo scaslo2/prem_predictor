@@ -9,7 +9,8 @@ How it works
    - attacking share = the player's share of his team's expected goal involvements (xG + xA)
    - defensive share = minutes share weighted by position (keeper > defender > midfielder > forward)
 2. News blends in: how often a player is named in recent headlines (media prominence)
-   nudges importance, and the tone of those headlines is logged as his "news tone".
+   scales importance up by at most `media_weight`. A headline only counts if it also names
+   his club and isn't about someone else with the same name (David Moyes is not David). And the tone of those headlines is logged as his "news tone".
 3. Availability: injured/suspended = out, "doubtful 25%" = 75% likely out, etc.
 4. Team effect for the next fixtures:
        team xG      *= 1 - attack_weight  * sum(prob_out * attacking share)
@@ -40,6 +41,9 @@ FPL_TEAM_ALIASES = {"Man Utd": "Man United", "Spurs": "Tottenham", "Coventry Cit
                     "Luton Town": "Luton", "Sheffield Utd": "Sheffield United"}
 POSITIONS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 DEF_POSITION_WEIGHT = {"GK": 1.0, "DEF": 0.6, "MID": 0.25, "FWD": 0.05}
+
+# Capitalised only because they open the headline, so not a first name.
+TITLE_OPENERS = {"how", "why", "what", "when", "will", "can", "is", "has", "should", "watch", "as", "if", "the", "after"}
 
 MANAGER_CHANGE = re.compile(
     r"\b(sack|sacked|sacks|sacking|appointed|appoints|new (head coach|manager|boss)|"
@@ -84,6 +88,34 @@ def prob_out(status: str, chance) -> float:
     return 0.0
 
 
+def _names_player(title: str, web_name: str, full_name: str, club: re.Pattern) -> bool:
+    """Is this headline about this player? Prefers missing one to crediting the wrong man.
+
+    The club must be named too, and a bare surname or first name doesn't count when it's
+    part of another name: "David Moyes", "Kevin Danso", "Thomas-Asante", "Andy Robertson".
+    """
+    if not club.search(title):
+        return False
+    if re.search(rf"(?<![\w-]){re.escape(full_name)}(?![\w-])", title, re.I):
+        return True
+    own = {w.lower() for w in re.split(r"[\s.-]+", full_name) if w}
+    for m in re.finditer(rf"(?<![\w-]){re.escape(web_name)}(?![\w-])", title, re.I):
+        before = re.search(r"([\w'’.-]+) $", title[:m.start()])
+        after = re.match(r" ([\w'’-]+)", title[m.end():])
+        clash = False
+        if before:
+            w = before.group(1)
+            is_club = any(c.end() == m.start() - 1 for c in club.finditer(title))
+            starts_title = before.start() == 0 and w.lower() in TITLE_OPENERS
+            clash = (w[0].isupper() and w.lower() not in own and not is_club and not starts_title
+                     and not re.search(r"['’]s?$", w))
+        if after and after.group(1)[0].isupper() and after.group(1).lower() not in own:
+            clash = True
+        if not clash:
+            return True
+    return False
+
+
 def player_importance(players: pd.DataFrame, headlines: pd.DataFrame | None = None,
                       media_weight: float = 0.2) -> pd.DataFrame:
     p = players[(players["status"] != "u") & players["team"].notna()].copy()
@@ -98,25 +130,25 @@ def player_importance(players: pd.DataFrame, headlines: pd.DataFrame | None = No
     # News: how often each player is named, and the tone of those headlines.
     p["mentions"], p["news_tone"] = 0, np.nan
     if headlines is not None and len(headlines):
-        from .sentiment import _analyzer
+        from .sentiment import _analyzer, team_terms
         an = _analyzer()
         titles = headlines["title"].dropna().drop_duplicates().tolist()
         scores = [an.polarity_scores(t)["compound"] for t in titles]
+        clubs = {t: re.compile(r"\b(" + "|".join(re.escape(s) for s in team_terms(t)) + r")\b", re.I)
+                 for t in p["team"].unique()}
         for i, r in p[p["minutes"] > 0].iterrows():
             name = r["player"]
             if len(name) < 4:
                 continue
-            pat = re.compile(rf"\b{re.escape(name)}\b", re.I)
-            hits = [s for t, s in zip(titles, scores) if pat.search(t)]
+            hits = [s for t, s in zip(titles, scores) if _names_player(t, name, r["full_name"], clubs[r["team"]])]
             if hits:
                 p.at[i, "mentions"] = len(hits)
                 p.at[i, "news_tone"] = float(np.mean(hits))
     team_mentions = p.groupby("team")["mentions"].transform("sum").replace(0, np.nan)
     p["media_share"] = (p["mentions"] / team_mentions).fillna(0)
 
-    # Importance mostly from stats; media prominence can raise it a little.
-    p["importance"] = (1 - media_weight) * (0.7 * p["attack_share"] + 0.3 * p["defence_share"]) \
-        + media_weight * p["media_share"]
+    # Importance comes from stats; media prominence scales it, so one headline can't outrank a season.
+    p["importance"] = (0.7 * p["attack_share"] + 0.3 * p["defence_share"]) * (1 + media_weight * p["media_share"])
     p["prob_out"] = [prob_out(s, c) for s, c in zip(p["status"], p["chance_next"])]
     return p.sort_values(["team", "importance"], ascending=[True, False]).reset_index(drop=True)
 
