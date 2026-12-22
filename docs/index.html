@@ -133,8 +133,7 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
   <section class="panel" data-panel="standings">
     <div class="card">
       <div class="cardhead">
-        <div><h2 style="display:inline;margin-right:10px">Predicted final table</h2><span class="sub">10,000 simulations of every remaining game. Main columns use the base model.</span></div>
-        <div style="display:flex;gap:8px;align-items:center"><span class="sub">Compare versions on</span><div class="seg" role="group" aria-label="Compare metric" id="cmpmetric"></div></div>
+        <div><h2 style="display:inline;margin-right:10px">Predicted final table</h2><span class="sub">10,000 simulations of every remaining game. The base model is the main prediction.</span></div>
       </div>
       <div class="tw"><table id="table" class="standings"></table></div>
       <div class="vkey" id="verlegend"></div>
@@ -279,13 +278,7 @@ const VERSION_NOTES = {
   "styles": "Base plus style and formation matchup effects, at half strength.",
   "cohesion": "xG ratings that allow for red cards, nudged toward the more settled team.",
 };
-const METRICS = {
-  exp_pts: {label: "Expected pts", fmt: v => v.toFixed(1), diff: 1, scale: 1},
-  p_title: {label: "Title", fmt: pct, diff: 0.02, scale: 100},
-  p_top4: {label: "Top 4", fmt: pct, diff: 0.02, scale: 100},
-  p_releg: {label: "Relegated", fmt: pct, diff: 0.02, scale: 100},
-};
-let cmpMetric = "exp_pts";
+const MIN_DIFF = 0.5; // smaller changes in points show as a dot
 const others = () => latest.meta.variants.filter(v => v !== "base");
 
 function renderMatches() {
@@ -310,17 +303,15 @@ function renderMatches() {
 
 function renderVerLegend() {
   $("#verlegend").innerHTML = latest.meta.variants.filter(v => v !== "base").map(v => `<span><b>${esc(SHORT[v] || v)}</b> ${esc(VERSION_NOTES[v] || "")}</span>`).join("") +
-    `<span>Green or red: differs from base by at least ${cmpMetric === "exp_pts" ? "1 point" : "2 percentage points"}. Hover any cell for the exact difference.</span>`;
+    `<span><b>How to read it</b> +2.0 means that version gives the team 2 more points than the base model. A dot means under half a point of difference. Hover for its title, top 4 and relegation chances.</span>`;
 }
 
 function renderTable() {
   const rows = latest.tables.base || [];
-  const vs = others(), M = METRICS[cmpMetric];
+  const vs = others();
   const idx = Object.fromEntries(vs.map(v => [v, Object.fromEntries((latest.tables[v] || []).map(r => [r.team, r]))]));
-  $("#cmpmetric").innerHTML = Object.entries(METRICS).map(([k, m]) => `<button data-m="${k}" aria-pressed="${k === cmpMetric}">${m.label}</button>`).join("");
-  $("#cmpmetric").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { cmpMetric = b.dataset.m; renderTable(); renderVerLegend(); }));
   const cell = v => `<td style="background:${shade(v)};color:${ink(v)}">${pct(v)}</td>`;
-  $("#table").innerHTML = `<tr><th colspan="5"></th><th colspan="6" class="grp sep">Base model</th><th colspan="${vs.length}" class="grp sep">${M.label} by version</th></tr>
+  $("#table").innerHTML = `<tr><th colspan="5"></th><th colspan="6" class="grp sep">Base model</th><th colspan="${vs.length}" class="grp sep">Change in expected pts vs base, by version</th></tr>
     <tr><th class="l">#</th><th class="l">Team</th><th class="l">Style and shape</th><th>Pld</th><th>Pts</th>
     <th class="sep">Exp pts</th><th>Range</th><th>Avg pos</th><th>Title</th><th>Top 4</th><th>Releg.</th>
     ${vs.map((v, i) => vhead(v, i ? "" : "sep")).join("")}</tr>` +
@@ -332,9 +323,8 @@ function renderTable() {
       <td class="sep"><b>${r.exp_pts.toFixed(1)}</b></td><td class="alt">${Math.round(r.pts_p10)}–${Math.round(r.pts_p90)}</td><td>${r.avg_pos.toFixed(1)}</td>
       ${cell(r.p_title)}${cell(r.p_top4)}${cell(r.p_releg)}
       ${vs.map((v, i) => { const o = idx[v][r.team]; if (!o) return `<td class="${i ? "" : "sep"}">–</td>`;
-        const d = o[cmpMetric] - r[cmpMetric];
-        const cls = Math.abs(d) < M.diff - 1e-9 ? "alt" : ((d > 0) !== (cmpMetric === "p_releg") ? "up" : "dn");
-        return `<td class="${i ? "" : "sep"} ${cls}" title="${esc(LABELS[v] || v)}: ${(d >= 0 ? "+" : "") + (d * M.scale).toFixed(1)}${cmpMetric === "exp_pts" ? " pts" : " pp"} vs base">${M.fmt(o[cmpMetric])}</td>`; }).join("")}</tr>`;
+        const d = o.exp_pts - r.exp_pts, small = Math.abs(d) < MIN_DIFF;
+        return `<td class="${i ? "" : "sep"} ${small ? "alt" : d > 0 ? "up" : "dn"}" title="${esc(SHORT[v] || v)}: ${o.exp_pts.toFixed(1)} pts (base ${r.exp_pts.toFixed(1)}). Title ${pct(o.p_title)}, top 4 ${pct(o.p_top4)}, relegated ${pct(o.p_releg)}">${small ? "·" : (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1)}</td>`; }).join("")}</tr>`;
     }).join("");
 }
 
