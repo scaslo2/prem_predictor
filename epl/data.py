@@ -22,6 +22,7 @@ log = logging.getLogger(__name__)
 
 FD_RESULTS_URL = "https://www.football-data.co.uk/mmz4281/{code}/E0.csv"
 FD_FIXTURES_URL = "https://www.football-data.co.uk/fixtures.csv"
+ESPN_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard"
 OF_URL = "https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json"
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
@@ -132,6 +133,21 @@ def fetch_fd_fixtures() -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
+def fetch_espn_fixtures(start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+    import json
+    events = []
+    for day in pd.date_range(start.normalize(), end.normalize()):   # ESPN takes one day at a time
+        events += json.loads(_get(f"{ESPN_SCOREBOARD_URL}?dates={day:%Y%m%d}")).get("events", [])
+    rows = []
+    for ev in events:
+        if ev.get("status", {}).get("type", {}).get("name") != "STATUS_SCHEDULED":
+            continue   # played, postponed ...
+        side = {c["homeAway"]: normalise_team(c["team"]["displayName"])
+                for c in ev["competitions"][0]["competitors"]}
+        rows.append({"date": pd.Timestamp(ev["date"][:10]), "home": side["home"], "away": side["away"]})
+    return pd.DataFrame(rows, columns=["date", "home", "away"])
+
+
 # ---------------------------------------------------------------- openfootball
 def _parse_openfootball(payload: dict, season: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     played, schedule = [], []
@@ -207,19 +223,28 @@ def upcoming_fixtures(results: pd.DataFrame, days: int = 14, today: date | None 
     today_ts = pd.Timestamp(today or date.today())
     remaining = remaining_fixtures(results, today)
     remaining_pairs = set(zip(remaining["home"], remaining["away"]))
-    fx = None
-    for src in sources:
+    end = today_ts + pd.Timedelta(days=days)
+    fetch = {"football-data": fetch_fd_fixtures,
+             "espn": lambda: fetch_espn_fixtures(today_ts, end),
+             "openfootball": lambda: fetch_of_season(current_season_start(today))[1]}
+    # football-data only lists the next round, and right after a round it still shows the old one.
+    # ESPN has the whole calendar, so it fills that gap.
+    order = [s for s in sources if s != "openfootball"] + ["espn"] + [s for s in sources if s == "openfootball"]
+    for src in order:
         try:
-            fx = fetch_fd_fixtures() if src == "football-data" else fetch_of_season(current_season_start(today))[1]
-            if len(fx):
-                break
+            fx = fetch[src]()
         except Exception as exc:
             log.warning("fixtures from %s failed: %s", src, exc)
-    if fx is None or fx.empty:
-        return pd.DataFrame(columns=["date", "home", "away"])
-    fx = fx[(fx["date"] >= today_ts.normalize()) & (fx["date"] <= today_ts + pd.Timedelta(days=days))]
-    fx = fx[[(h, a) in remaining_pairs for h, a in zip(fx["home"], fx["away"])]]
-    return fx.sort_values("date").drop_duplicates(["home", "away"]).reset_index(drop=True)
+            continue
+        if fx.empty:
+            continue
+        due = [d >= today_ts.normalize() and d <= end and (h, a) in remaining_pairs
+               for d, h, a in zip(fx["date"], fx["home"], fx["away"])]
+        fx = fx.loc[due]
+        if len(fx):
+            log.info("%d upcoming fixtures from %s", len(fx), src)
+            return fx.sort_values("date").drop_duplicates(["home", "away"]).reset_index(drop=True)
+    return pd.DataFrame(columns=["date", "home", "away"])
 
 
 def current_table(results: pd.DataFrame, today: date | None = None) -> pd.DataFrame:
