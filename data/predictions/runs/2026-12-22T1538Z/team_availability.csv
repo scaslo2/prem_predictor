@@ -1,0 +1,21 @@
+team,att_mult,def_mult,players_out
+Arsenal,0.9521981037924152,1.0066097310032207,Saka (100%)
+Aston Villa,0.9602050486775222,1.0439042195337858,"Lindelöf (100%), Gomes (100%), Goretzka (100%)"
+Bournemouth,0.9922986829311412,1.0028863748350307,Scott (25%)
+Brentford,0.9713436041010601,1.0942167865241528,"Kelleher (100%), Schuster (100%), Wilson (100%), Collins (100%), Hickey (100%)"
+Brighton,0.9765232505980861,1.0241076300143983,"Yalcouyé (100%), Dunk (100%)"
+Chelsea,0.918514678471575,1.0526056859810997,"Colwill (100%), Emegha (100%), James (100%), Hato (100%)"
+Coventry,0.9481723853319184,1.0010678724374917,Awoniyi (100%)
+Crystal Palace,0.9417236274214594,1.043723134022693,"Mateta (25%), Mitchell (75%), Canvot (25%), Timber (100%), Chilwell (25%)"
+Everton,0.9586338748065393,1.0152347615824038,Garner (100%)
+Fulham,0.8240000484590038,1.0819081956587389,"King (100%), Bobb (100%), Robinson (100%), Charles (100%), Sessegnon (100%)"
+Hull,0.8420695452994785,1.0393137366438492,"McBurnie (100%), Giles (100%), Iroegbunam (100%), Stroud (100%)"
+Ipswich,0.978101290306479,1.022039807072885,"Davis (25%), Palacios (100%), Philogene (25%)"
+Leeds,0.9440813941672594,1.0270370034728178,"Ampadu (100%), Okafor (100%)"
+Liverpool,0.9680594017094017,1.059827345031119,"Araujo (100%), Virgil (75%)"
+Man City,0.9954821175910231,1.0018676616221494,
+Man United,0.9818283709140436,1.0310226206751116,"Martinez (50%), Yoro (100%), De Ligt (25%)"
+Newcastle,0.9356689746257905,1.0222209663999617,"Wissa (100%), Burn (25%), Dedić (25%), Botman (25%)"
+Nott'm Forest,0.9404274970312706,1.0114860074217735,"McAtee (100%), Wood (100%)"
+Sunderland,0.8679789870155614,1.0340321019242227,"E.Le Fée (50%), Brobbey (25%), Isidor (25%), Xhaka (100%), Talbi (100%)"
+Tottenham,0.9530165509877202,1.0116830262819363,"Williams-Barnett (100%), Sávio (100%)"
