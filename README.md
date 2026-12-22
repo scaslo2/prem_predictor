@@ -18,6 +18,7 @@ watch trends and grade the model against what actually happened.
 | xG variant | Rates teams partly on shot-based xG (chances created and allowed) instead of only goals, so a team on a lucky or unlucky run gets pulled back toward its real level. Backtestable. | `epl/xg.py` |
 | Injuries variant | Injuries, suspensions and doubts from the Fantasy Premier League API, weighted by each player's importance (share of team xG + xA, minutes, position, and how often he's in the headlines). Manager changes in headlines are flagged. | `epl/players.py` |
 | Styles & shapes (experimental) | Pulls every game's starting formation and team stats (possession, passes, long balls, crosses, tackles, clearances, shots) from ESPN. Each team gets a one-word style tag and its most-used shape from its last 19 games. Matchup effects (does style X do better against style Y, or shape X against shape Y, than team strength alone predicts?) nudge expected goals. **Runs as its own "styles" variant**, like sentiment. | `epl/styles.py` |
+| Cohesion (experimental) | Is a side a settled unit or still finding itself? Uses ESPN starting elevens: lineup changes, how often the usual XI has started together, new signings, and shape changes. The more settled side gets a small expected-goals nudge. Built on the xG ratings, with red cards in past games allowed for. **Runs as its own "cohesion" variant.** | `epl/cohesion.py` |
 | Logging | Every run is saved under `data/predictions/runs/<date-time>/` and appended to `match_log.csv` and `table_log.csv`. | `epl/logbook.py` |
 | Grading | Each run grades all earlier predictions against actual results (accuracy, log loss, Brier, RPS), base and sentiment side by side. | `epl/evaluate.py` |
 
@@ -70,6 +71,23 @@ Counter, Low-block, Wide), or Balanced if nothing stands out. PPDA is approximat
 doesn't split passes by pitch zone, so it uses opponent passes anywhere per tackle,
 interception or foul.
 
+### Does cohesion matter?
+
+Week-by-week replay of 1,290 games, 2023/24 to Dec 2026 (log loss, lower is better):
+
+| Version | Log loss | Accuracy |
+|---|---|---|
+| Base | 0.987 | 51.8% |
+| xG | 0.982 | 52.8% |
+| xG + red cards allowed for | 0.982 | 52.3% |
+| xG + red cards + cohesion | 0.980 | 52.6% |
+
+The cohesion step is small and within luck: it helped clearly in 2024/25, barely in 2023/24, and
+hurt slightly in 2025/26 and 2026/27. The 0.980 is also a little flattering, because `weight` was
+set using these same seasons (0.981 when it is learned only from earlier games). Crediting goals
+overturned by VAR was tested too and didn't help, so it's left out. Re-run a season with
+`python -m epl cohesion --season 2025`.
+
 ## Running it
 
 ### From GitHub (nothing to install)
@@ -87,6 +105,7 @@ python -m epl backtest --season 2025  # replay 2025/26 week by week
 python -m epl backtest --season 2025 --tune   # grid-search decay & shrinkage
 python -m epl styles                  # re-estimate style/shape matchup effects now
 python -m epl run --no-styles         # skip the styles variant
+python -m epl cohesion --season 2025  # test the cohesion variant on a past season
 python -m epl backfill                # replay this season weekly to seed the log, then a live run
 pytest -q
 ```

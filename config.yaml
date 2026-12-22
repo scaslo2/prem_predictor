@@ -68,3 +68,12 @@ styles:
   rebuild_days: 28
   # Only show matchup cells with at least this many team-games on the dashboard.
   min_games: 30
+
+cohesion:
+  # Settled side or still finding itself? Lineup changes, how often the XI has played together,
+  # new signings and shape changes (epl/cohesion.py). Built on the xG ratings, with red cards in
+  # past games allowed for. Always runs as a SEPARATE "cohesion" variant next to the base model.
+  enabled: true
+  # Expected-goals nudge per one typical spread of difference between the teams (0.05 = about 5%).
+  # Fitted on 2022/23 - 2026/27. The backtest gain is within luck, so let the live scorecard decide.
+  weight: 0.05

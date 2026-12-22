@@ -5,6 +5,7 @@
     python -m epl evaluate            # score past logged predictions vs actual results
     python -m epl backtest --season 2025 [--tune]
     python -m epl styles              # re-estimate style/shape matchup effects now
+    python -m epl cohesion --season 2025   # test the cohesion variant on a past season
     python -m epl backfill            # replay this season weekly to seed the log, then a live run
 """
 from __future__ import annotations
@@ -149,6 +150,23 @@ def cmd_run(args, cfg):
         except Exception as exc:
             log.warning("styles layer skipped: %s", exc)
 
+    # --- Cohesion: settled side or still finding itself? Also allows for red cards in past games
+    c_cfg = cfg.get("cohesion", {})
+    if c_cfg.get("enabled") and not backfill:
+        from . import cohesion, xg
+        try:
+            lineups = cohesion.load_lineups(results)
+            fair = cohesion.add_red_cards(results, lineups)
+            c_model = DixonColes(xi=m["xi"], ridge=m["ridge"], max_goals=m["max_goals"]).fit(fair, as_of=pd.Timestamp(today))
+            c_model = xg.blend(c_model, xg.fit_xg_model(fair, pd.Timestamp(today), m["xi"], m["ridge"]),
+                               x_cfg.get("blend", 0.5))
+            coh = cohesion.team_cohesion(lineups, teams, pd.Timestamp(today), int(results["season"].max()))
+            add_variant("cohesion", c_model, cohesion.CohesionAdjustment(coh, c_cfg["weight"], apply_to=near_pairs))
+            frames["team_cohesion"] = coh
+            extras["cohesion"] = coh
+        except Exception as exc:
+            log.warning("cohesion variant skipped: %s", exc)
+
     meta = {"run_id": run_id, "run_at": run_at, "as_of": str(today), "backfill": backfill, "config": cfg,
             "n_results": len(results), "home_adv": model.home_adv, "rho": model.rho,
             "variants": list(matches)}
@@ -237,6 +255,16 @@ def cmd_styles(args, cfg):
     print(json.dumps(s["validation"], indent=2))
 
 
+def cmd_cohesion(args, cfg):
+    """Replay a past season week by week: base, + xG, + red cards, + cohesion."""
+    from . import cohesion
+    results = data.load_results(cfg["data"]["history_seasons"] + 1, today=date(args.season + 1, 7, 1),
+                                sources=cfg["data"]["sources"])
+    m = cfg["model"]
+    print(json.dumps(cohesion.backtest(results, cohesion.load_lineups(results), args.season, m["xi"], m["ridge"],
+                                       cfg["xg"]["blend"], cfg["cohesion"]["weight"]), indent=2))
+
+
 def cmd_backfill(args, cfg):
     """Seed the log with weekly replays of this season so trends and the scorecard start full."""
     results = data.load_results(cfg["data"]["history_seasons"], date.today(), cfg["data"]["sources"])
@@ -300,9 +328,12 @@ def main(argv=None):
     bf.add_argument("--start", help="first replay date YYYY-MM-DD (default: 2 weeks into the season)")
     bf.add_argument("--no-sentiment", action="store_true")
     sub.add_parser("styles", help="re-estimate style/shape matchup effects now")
+    c = sub.add_parser("cohesion", help="test the cohesion variant on a past season")
+    c.add_argument("--season", type=int, required=True, help="start year, e.g. 2025 for 2025/26")
     args = p.parse_args(argv)
     cfg = load_config()
-    {"run": cmd_run, "evaluate": cmd_evaluate, "backtest": cmd_backtest, "backfill": cmd_backfill, "styles": cmd_styles}[args.cmd](args, cfg)
+    {"run": cmd_run, "evaluate": cmd_evaluate, "backtest": cmd_backtest, "backfill": cmd_backfill, "styles": cmd_styles,
+     "cohesion": cmd_cohesion}[args.cmd](args, cfg)
 
 
 if __name__ == "__main__":
