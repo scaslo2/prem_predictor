@@ -1,0 +1,66 @@
+{
+  "run_id": "2026-12-25T1438Z",
+  "run_at": "2026-12-25T14:38:57+00:00",
+  "as_of": "2026-12-25",
+  "backfill": false,
+  "config": {
+    "data": {
+      "history_seasons": 3,
+      "sources": [
+        "football-data",
+        "openfootball"
+      ]
+    },
+    "model": {
+      "xi": 0.003,
+      "ridge": 0.05,
+      "max_goals": 10
+    },
+    "simulation": {
+      "n_sims": 10000,
+      "seed": 42
+    },
+    "sentiment": {
+      "enabled": true,
+      "weight": 0.05,
+      "horizon_days": 10,
+      "lookback_days": 7,
+      "max_articles_per_team": 30
+    },
+    "xg": {
+      "enabled": true,
+      "blend": 0.5
+    },
+    "availability": {
+      "enabled": true,
+      "attack_weight": 0.5,
+      "defence_weight": 0.3,
+      "media_weight": 0.2,
+      "manager_change_effect": 0.0
+    },
+    "styles": {
+      "enabled": true,
+      "window": 19,
+      "k": 40,
+      "weight": 0.5,
+      "rebuild_days": 28,
+      "min_games": 30
+    },
+    "cohesion": {
+      "enabled": true,
+      "weight": 0.05
+    }
+  },
+  "n_results": 1300,
+  "home_adv": 0.18449542094466176,
+  "rho": -0.11070781322753834,
+  "variants": [
+    "base",
+    "sentiment",
+    "xg",
+    "availability",
+    "xg+availability",
+    "styles",
+    "cohesion"
+  ]
+}
